@@ -1,9 +1,60 @@
 {
   "Metadata": {
     "title": "Zaky Rizzan Zain",
-    "description": "Zaky Rizzan Zain's portfolio"
+    "description": "Portfolio of Zaky Rizzan Zain, Full-Stack Web Developer"
   },
-  "Home": {
-    "comingSoon": "This website is being prepared."
+  "Nav": {
+    "label": "Main navigation",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "switchLanguage": "Switch to Indonesian",
+    "project": "Projects",
+    "experience": "Experience",
+    "skills": "Skills",
+    "contact": "Contact"
+  },
+  "Hero": {
+    "greeting": "Hello, I'm",
+    "viewProjects": "View projects",
+    "downloadCv": "Download CV",
+    "cvNotice": "The CV file has not been uploaded yet.",
+    "photoAlt": "Photo of {name}"
+  },
+  "Github": {
+    "publicRepos": "Public repos",
+    "contributions": "Contributions in a year",
+    "topLanguages": "Top languages",
+    "others": "Others",
+    "recentRepos": "Recent repos"
+  },
+  "Projects": {
+    "featured": "Featured projects",
+    "viewAll": "View all",
+    "viewDetail": "View details",
+    "all": "All projects",
+    "description": "Every project I have worked on",
+    "count": "{count, plural, one {# project} other {# projects}}",
+    "empty": "There are no projects to show yet.",
+    "backHome": "Back to home",
+    "backAll": "Back to all projects",
+    "role": "Role",
+    "period": "Period",
+    "technology": "Technology"
+  },
+  "Background": {
+    "education": "Education",
+    "organization": "Organizations"
+  },
+  "Contact": {
+    "title": "Contact",
+    "invite": "Have a project idea or want to work together? Send me a message.",
+    "copy": "Copy email address",
+    "copied": "Email address copied.",
+    "copyFailed": "The email address could not be copied."
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "The address is wrong or the page has moved.",
+    "action": "Back to home"
   }
 }

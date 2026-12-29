@@ -7,7 +7,7 @@ export function Logo({ className }: { className?: string }) {
   return (
     <CodeXml
       aria-hidden="true"
-      className={cn("text-primary size-6", className)}
+      className={cn("text-primary size-8", className)}
     />
   );
 }

@@ -1,5 +1,3 @@
-import "@/styles/globals.css";
-
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -7,8 +5,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { env } from "@/env";
 import { routing } from "@/i18n/routing";
-import { fontVariables } from "@/lib/fonts";
-import { TRPCReactProvider } from "@/trpc/react";
+import { RootDocument } from "@/layouts/root-document";
+import { UserLayout } from "@/layouts/user-layout";
+import { profile } from "@/lib/sample-data";
 
 type LocaleLayoutProps = Readonly<{
   children: React.ReactNode;
@@ -28,7 +27,7 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),
-    title: t("title"),
+    title: { default: t("title"), template: `%s | ${t("title")}` },
     description: t("description"),
   };
 }
@@ -42,12 +41,10 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   return (
-    <html lang={locale} className={fontVariables}>
-      <body>
-        <NextIntlClientProvider>
-          <TRPCReactProvider>{children}</TRPCReactProvider>
-        </NextIntlClientProvider>
-      </body>
-    </html>
+    <RootDocument lang={locale}>
+      <NextIntlClientProvider>
+        <UserLayout name={profile.name}>{children}</UserLayout>
+      </NextIntlClientProvider>
+    </RootDocument>
   );
 }

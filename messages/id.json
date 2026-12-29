@@ -1,9 +1,60 @@
 {
   "Metadata": {
     "title": "Zaky Rizzan Zain",
-    "description": "Portofolio Zaky Rizzan Zain"
+    "description": "Portofolio Zaky Rizzan Zain, Full-Stack Web Developer"
   },
-  "Home": {
-    "comingSoon": "Website ini sedang disiapkan."
+  "Nav": {
+    "label": "Navigasi utama",
+    "menu": "Menu",
+    "openMenu": "Buka menu",
+    "switchLanguage": "Ganti ke bahasa Inggris",
+    "project": "Project",
+    "experience": "Experience",
+    "skills": "Skills",
+    "contact": "Kontak"
+  },
+  "Hero": {
+    "greeting": "Halo, saya",
+    "viewProjects": "Lihat project",
+    "downloadCv": "Unduh CV",
+    "cvNotice": "File CV belum diunggah.",
+    "photoAlt": "Foto {name}"
+  },
+  "Github": {
+    "publicRepos": "Repo publik",
+    "contributions": "Kontribusi setahun",
+    "topLanguages": "Bahasa teratas",
+    "others": "Lainnya",
+    "recentRepos": "Repo terbaru"
+  },
+  "Projects": {
+    "featured": "Project pilihan",
+    "viewAll": "Lihat semua",
+    "viewDetail": "Lihat detail",
+    "all": "Semua project",
+    "description": "Semua project yang pernah dikerjakan",
+    "count": "{count} project",
+    "empty": "Belum ada project yang ditampilkan.",
+    "backHome": "Kembali ke beranda",
+    "backAll": "Kembali ke semua project",
+    "role": "Peran",
+    "period": "Periode",
+    "technology": "Teknologi"
+  },
+  "Background": {
+    "education": "Pendidikan",
+    "organization": "Organisasi"
+  },
+  "Contact": {
+    "title": "Kontak",
+    "invite": "Punya ide project atau ingin bekerja sama? Kirim pesan ke saya.",
+    "copy": "Salin alamat email",
+    "copied": "Alamat email disalin.",
+    "copyFailed": "Alamat email gagal disalin."
+  },
+  "NotFound": {
+    "title": "Halaman tidak ditemukan",
+    "description": "Alamatnya salah atau halamannya sudah dipindahkan.",
+    "action": "Kembali ke beranda"
   }
 }
