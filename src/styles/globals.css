@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Token warna dari PRD bagian 7.1. Nama lain mengikuti kebutuhan shadcn/ui. */
+:root {
+  --background: #f4f8fc;
+  --surface: #ffffff;
+  --surface-tint: #e6eff8;
+  --border: #d2dfec;
+  --border-input: #6f8fb0;
+  --text: #1f2d3d;
+  --text-muted: #4f6277;
+  --primary: #3a6a9e;
+  --primary-hover: #2f5882;
+  --danger: #b23b3b;
+  --success: #2f7354;
+  --on-solid: #ffffff;
+  --radius: 0.625rem;
+}
+
+@theme inline {
+  --font-sans: var(--font-source-sans-3), ui-sans-serif, system-ui, sans-serif;
+  --font-heading:
+    var(--font-schibsted-grotesk), ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--text);
+  --color-surface: var(--surface);
+  --color-surface-tint: var(--surface-tint);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--on-solid);
+  --color-secondary: var(--surface-tint);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--surface-tint);
+  --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--surface-tint);
+  --color-accent-foreground: var(--text);
+  --color-destructive: var(--danger);
+  --color-success: var(--success);
+  --color-border: var(--border);
+  --color-input: var(--border-input);
+  --color-ring: var(--primary);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+  }
+}

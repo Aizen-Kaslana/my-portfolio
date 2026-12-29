@@ -1,0 +1,13 @@
+/**
+ * Env divalidasi saat build dan dev. Lewati dengan `SKIP_ENV_VALIDATION`.
+ */
+import "./src/env.js";
+
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
+/** @type {import("next").NextConfig} */
+const config = {};
+
+export default withNextIntl(config);
