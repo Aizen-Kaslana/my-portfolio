@@ -1,19 +1,15 @@
 "use client";
 
-import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { BrandIcon } from "@/components/brand-icon";
 import { Logo } from "@/components/logo";
-import { Button } from "@/components/ui/button";
-import { trackTask } from "@/lib/activity";
-import { authClient } from "@/lib/auth-client";
-import { showError } from "@/lib/optimistic";
 import { cn } from "@/lib/utils";
 import { HoverPrefetchLink } from "./hover-prefetch-link";
 import { isActivePath, navItems } from "./nav-items";
 import { ProfileMenu, type SidebarUser } from "./profile-menu";
+import { SignOutButton } from "./sign-out-button";
 
 type SidebarContentProps = { user: SidebarUser; onNavigate?: () => void };
 
@@ -22,13 +18,6 @@ const labelClass = "md:sr-only lg:not-sr-only";
 
 export function SidebarContent({ user, onNavigate }: SidebarContentProps) {
   const pathname = usePathname();
-
-  const signOut = async () => {
-    const { error } = await trackTask("Keluar…", () => authClient.signOut());
-    if (error) showError(new Error("Gagal keluar. Coba lagi."));
-    // Memuat ulang halaman untuk membersihkan data dashboard.
-    else window.location.assign("/login");
-  };
 
   return (
     <div className="flex h-full flex-col overflow-y-auto p-5 md:px-3 lg:px-5">
@@ -78,15 +67,7 @@ export function SidebarContent({ user, onNavigate }: SidebarContentProps) {
           labelClass={labelClass}
           onNavigate={onNavigate}
         />
-        <Button
-          variant="outline"
-          title="Keluar"
-          className="w-full md:px-0 lg:px-4"
-          onClick={() => void signOut()}
-        >
-          <LogOut aria-hidden="true" />
-          <span className={labelClass}>Keluar</span>
-        </Button>
+        <SignOutButton labelClass={labelClass} />
       </div>
     </div>
   );

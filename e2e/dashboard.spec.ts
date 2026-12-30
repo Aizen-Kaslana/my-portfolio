@@ -69,3 +69,45 @@ test("perubahan yang belum disimpan memunculkan peringatan", async ({
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page).toHaveURL("/dashboard/profile");
 });
+
+for (const width of widths) {
+  test(`tombol Keluar meminta konfirmasi di ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    // Tiruan agar sesi tes lain tetap berlaku.
+    let requests = 0;
+    await page.route("**/api/auth/sign-out", (route) => {
+      requests += 1;
+      return route.fulfill({ json: { success: true } });
+    });
+    const nativePrompts: string[] = [];
+    page.on("dialog", (dialog) => {
+      nativePrompts.push(dialog.type());
+      void dialog.accept();
+    });
+    const openDialog = async () => {
+      if (width < 768)
+        await page.getByRole("button", { name: "Buka menu" }).click();
+      await page.getByRole("button", { name: "Keluar" }).click();
+    };
+    const dialog = page.getByRole("dialog", { name: "Keluar dari dashboard?" });
+
+    await signIn(page);
+    await page.goto("/dashboard/projects/new");
+    await openDialog();
+    await expect(dialog).toContainText("Anda perlu masuk lagi");
+    await expect(dialog).not.toContainText("belum disimpan");
+    await dialog.getByRole("button", { name: "Batal" }).click();
+    await expect(dialog).toBeHidden();
+    expect(requests).toBe(0);
+
+    await page.goto("/dashboard/projects/new");
+    await page.getByLabel("Judul project").fill("Belum disimpan");
+    await openDialog();
+    await expect(dialog).toContainText("belum disimpan akan hilang");
+    const leaving = page.waitForRequest("**/login");
+    await dialog.getByRole("button", { name: "Keluar" }).click();
+    await leaving;
+    expect(requests).toBe(1);
+    expect(nativePrompts).toEqual([]);
+  });
+}

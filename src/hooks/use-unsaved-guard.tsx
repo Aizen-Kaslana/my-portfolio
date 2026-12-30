@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { UnsavedChangesDialog } from "@/components/unsaved-changes-dialog";
 import { setBackHandler } from "@/lib/back-guard";
+import { hasUnsavedChanges, setUnsavedChanges } from "@/lib/unsaved-changes";
 
 /** Menampilkan peringatan sebelum meninggalkan form yang belum disimpan. */
 export const useUnsavedGuard = (isDirty: boolean) => {
@@ -23,7 +24,9 @@ export const useUnsavedGuard = (isDirty: boolean) => {
     isLeaving.current = false;
     let isRestoring = false;
 
-    const handleUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    const handleUnload = (event: BeforeUnloadEvent) => {
+      if (hasUnsavedChanges()) event.preventDefault();
+    };
 
     const handleClick = (event: MouseEvent) => {
       const link = (event.target as Element).closest?.("a");
@@ -56,6 +59,7 @@ export const useUnsavedGuard = (isDirty: boolean) => {
       });
     };
 
+    setUnsavedChanges(true);
     window.addEventListener("beforeunload", handleUnload);
     window.addEventListener("click", handleClick, true);
     setBackHandler(handlePopState);
@@ -63,6 +67,7 @@ export const useUnsavedGuard = (isDirty: boolean) => {
       window.removeEventListener("beforeunload", handleUnload);
       window.removeEventListener("click", handleClick, true);
       setBackHandler(null);
+      setUnsavedChanges(false);
     };
   }, [isDirty, router]);
 
