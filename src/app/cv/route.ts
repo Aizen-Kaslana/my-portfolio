@@ -4,7 +4,7 @@ import { getFileName, isAssetUrl } from "@/lib/assets";
 import { localize } from "@/lib/format";
 import { publicApi } from "@/trpc/public";
 
-/** `/cv` mengunduh CV Indonesia, `/cv?lang=en` CV Inggris. Kalau kosong, memakai CV Indonesia. */
+/** Mengunduh CV sesuai bahasa yang diminta. */
 export async function GET(request: NextRequest) {
   const language =
     request.nextUrl.searchParams.get("lang") === "en" ? "en" : "id";

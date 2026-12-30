@@ -19,7 +19,7 @@ type EditorLinkDialogProps = {
   onSubmit: (url: string) => void;
 };
 
-// Sama dengan daftar link yang boleh lolos penyaringan (PRD bagian 10).
+// Protokol link yang diizinkan, sama dengan aturan di `sanitize.ts`.
 const isAllowedLink = (url: string) => /^(https?:\/\/|mailto:)\S+$/i.test(url);
 
 export function EditorLinkDialog({
@@ -40,14 +40,14 @@ export function EditorLinkDialog({
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    // Dialog dirender di luar form project, tetapi event React tetap naik ke sana.
+    // Mencegah form project ikut terkirim.
     event.stopPropagation();
     if (!isAllowedLink(url)) {
       setShowError(true);
       return;
     }
     close(false);
-    // Tunggu dialog melepas fokus sebelum kembali ke editor.
+    // Menunggu dialog tertutup sebelum kembali ke editor.
     setTimeout(() => onSubmit(url), 0);
   };
 

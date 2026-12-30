@@ -6,7 +6,7 @@ const ratios = { github: "98 / 96", linkedin: "840 / 779" } as const;
 
 type BrandIconProps = { name: keyof typeof ratios; className?: string };
 
-/** Logo merek dari `public/icons`. Warnanya mengikuti warna teks di sekitarnya. */
+/** Ikon merek yang mengikuti warna teks. */
 export function BrandIcon({ name, className }: BrandIconProps) {
   const mask = `url(/icons/${name}.svg) center / contain no-repeat`;
   const style: CSSProperties = {
@@ -24,10 +24,7 @@ export function BrandIcon({ name, className }: BrandIconProps) {
   );
 }
 
-/**
- * Bentuk G diambil dari `public/icons/google.svg`. File itu punya kotak latar abu-abu,
- * jadi tidak bisa dipakai langsung sebagai ikon satu warna seperti di desain.
- */
+/** Ikon Google satu warna, berdasarkan `public/icons/google.svg`. */
 export function GoogleIcon({ className }: { className?: string }) {
   return (
     <svg

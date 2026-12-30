@@ -19,7 +19,7 @@ type NameDialogProps = {
   title: string;
   label: string;
   withEnglish?: boolean;
-  /** Nilai awal saat mengubah. Kosong berarti menambah. */
+  /** Nilai awal input, kosong saat menambah data. */
   initial?: { name: string; nameEn: string };
   onSubmit: (name: string, nameEn: string) => void;
 };

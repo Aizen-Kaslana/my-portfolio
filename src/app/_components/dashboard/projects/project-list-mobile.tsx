@@ -14,7 +14,7 @@ import {
   type ProjectRowsProps,
 } from "./project-row-actions";
 
-/** Tabel My Project menjadi daftar di bawah `md`. */
+/** Daftar project untuk layar kecil. */
 export function ProjectListMobile({
   projects,
   featuredCount,

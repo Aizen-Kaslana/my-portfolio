@@ -10,7 +10,7 @@ type UrlFieldProps = {
   onChange: (value: string) => void;
 };
 
-/** Boleh kosong, tetapi kalau diisi harus diawali https:// */
+/** Kolom URL opsional yang harus diawali `https://`. */
 export function UrlField({
   id,
   label,

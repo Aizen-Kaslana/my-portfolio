@@ -5,13 +5,13 @@ import { isStorageConfigured, saveAsset } from "@/lib/github-storage";
 import { auth } from "@/server/better-auth";
 import { isAdminEmail } from "@/server/better-auth/admin";
 
-/** Tambahan untuk pembungkus form di luar isi filenya. */
+/** Toleransi ukuran untuk data form selain isi file. */
 const FORM_OVERHEAD = 10 * 1024;
 
 const fail = (message: string, status: number) =>
   NextResponse.json({ message }, { status });
 
-/** Jenis file dibaca dari isinya, karena nama dan tipe dari browser bisa dipalsukan. */
+/** Mengenali jenis file dari isinya. */
 const detectExtension = (data: Buffer) => {
   if (data.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))) return "jpg";
   if (data.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex")))
@@ -29,7 +29,7 @@ const toPath = (kind: UploadKind, extension: string, name: string) => {
   const { folder } = uploadKinds[kind];
   const id = crypto.randomUUID();
   if (kind !== "cv") return `${folder}/${id}.${extension}`;
-  // Nama asli CV dipertahankan, karena dilihat admin di dashboard.
+  // Mempertahankan nama asli file CV.
   const safeName = name
     .replace(/\.pdf$/i, "")
     .replace(/[^a-zA-Z0-9]+/g, "-")

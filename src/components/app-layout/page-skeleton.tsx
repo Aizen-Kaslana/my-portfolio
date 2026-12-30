@@ -16,7 +16,7 @@ function PanelSkeleton({ className }: { className?: string }) {
   );
 }
 
-/** Kerangka halaman dashboard selama isinya dimuat. */
+/** Skeleton untuk halaman dashboard. */
 export function PageSkeleton() {
   return (
     <div role="status" data-loading-page className="animate-pulse">

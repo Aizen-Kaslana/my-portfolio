@@ -16,12 +16,12 @@ import {
 import { type SidebarUser } from "./profile-menu";
 import { SidebarContent } from "./sidebar-content";
 
-/** Bilah atas di bawah `md`, sidebar menjadi menu geser dari kiri. */
+/** Header dan menu dashboard untuk layar kecil. */
 export function MobileSidebar({ user }: { user: SidebarUser }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="bg-surface flex h-16 items-center gap-2 border-b px-4 md:hidden">
+    <header className="bg-surface flex h-16 items-center gap-2 border-b px-4 md:hidden">
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>
           <Button variant="ghost" size="icon" aria-label="Buka menu">
@@ -43,6 +43,6 @@ export function MobileSidebar({ user }: { user: SidebarUser }) {
         <Logo className="size-7" />
         Portofolio
       </Link>
-    </div>
+    </header>
   );
 }

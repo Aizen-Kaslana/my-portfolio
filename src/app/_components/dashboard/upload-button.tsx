@@ -30,7 +30,7 @@ const upload = async (kind: UploadKind, file: File) => {
   return result.url;
 };
 
-/** Mengunggah file begitu dipilih. Alamatnya baru tersimpan saat form disimpan. */
+/** Tombol untuk memilih dan mengunggah file. */
 export function UploadButton({
   kind,
   label,
@@ -51,7 +51,7 @@ export function UploadButton({
       showError(error);
     } finally {
       setIsUploading(false);
-      // Supaya file yang sama bisa dipilih lagi setelah gagal.
+      // Mengosongkan input agar file yang sama dapat dipilih ulang.
       if (inputRef.current) inputRef.current.value = "";
     }
   };

@@ -23,12 +23,12 @@ export type SidebarUser = {
 type ProfileMenuProps = {
   user: SidebarUser;
   active: boolean;
-  /** Kelas untuk teks yang disembunyikan saat sidebar hanya berisi ikon. */
+  /** Kelas untuk menyembunyikan teks saat sidebar menyempit. */
   labelClass: string;
   onNavigate?: () => void;
 };
 
-/** Kartu profil di sidebar. Kalau diklik, menunya muncul di atas kartu. */
+/** Kartu profil dan menunya di sidebar. */
 export function ProfileMenu({
   user,
   active,

@@ -10,6 +10,7 @@ export default function NotFound() {
   return (
     <div className="container-page py-16">
       <EmptyState
+        titleAs="h1"
         title={t("title")}
         description={t("description")}
         action={

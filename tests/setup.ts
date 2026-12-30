@@ -1,7 +1,4 @@
-/**
- * Dijalankan sebelum semua tes. Semua variabel ditimpa dengan nilai palsu, jadi tes tidak pernah
- * menyentuh database, akun Google, atau repo aset yang asli.
- */
+/** Persiapan tes dengan variabel palsu dan database sementara. */
 import { mock } from "bun:test";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -25,14 +22,14 @@ Object.assign(process.env, {
   GITHUB_ASSET_REPO: "aset",
 });
 
-// Penanda milik Next.js yang tidak bisa jalan di luar Next.js.
+// Tiruan modul khusus Next.js.
 void mock.module("server-only", () => ({}));
 void mock.module("next/cache", () => ({
   revalidateTag: mock(),
   unstable_cache: (load: unknown) => load,
 }));
 
-// Tes yang butuh jaringan harus memasang tiruannya sendiri.
+// Memblokir akses jaringan selama tes.
 globalThis.fetch = Object.assign(
   async () => {
     throw new Error("Tes tidak boleh memakai jaringan.");

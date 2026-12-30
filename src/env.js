@@ -2,9 +2,7 @@ import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
 
 export const env = createEnv({
-  /**
-   * Variabel yang hanya boleh dibaca di server.
-   */
+  /** Variabel khusus server. */
   server: {
     BETTER_AUTH_SECRET:
       process.env.NODE_ENV === "production"
@@ -12,12 +10,12 @@ export const env = createEnv({
         : z.string().optional(),
     GOOGLE_CLIENT_ID: z.string(),
     GOOGLE_CLIENT_SECRET: z.string(),
-    // Dipisahkan dengan koma. Dibaca lewat `isAdminEmail`.
+    // Daftar email admin, dipisahkan dengan koma.
     ADMIN_EMAILS: z.string(),
     DATABASE_URL: z.string().url(),
-    // Tidak diperlukan kalau DATABASE_URL memakai file lokal.
+    // Opsional jika database memakai file lokal.
     TURSO_AUTH_TOKEN: z.string().optional(),
-    // Boleh kosong: data GitHub atau unggah file tidak aktif, tetapi build tetap jalan.
+    // Opsional, untuk data GitHub dan unggah file.
     GITHUB_READ_TOKEN: z.string().optional(),
     GITHUB_ASSET_TOKEN: z.string().optional(),
     GITHUB_ASSET_OWNER: z.string().optional(),
@@ -27,9 +25,7 @@ export const env = createEnv({
       .default("development"),
   },
 
-  /**
-   * Variabel yang ikut terkirim ke browser. Wajib berawalan `NEXT_PUBLIC_`.
-   */
+  /** Variabel yang dapat diakses browser. */
   client: {
     NEXT_PUBLIC_APP_URL: z.string().url(),
   },
@@ -48,12 +44,8 @@ export const env = createEnv({
     NODE_ENV: process.env.NODE_ENV,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
   },
-  /**
-   * Jalankan `build` atau `dev` dengan `SKIP_ENV_VALIDATION` untuk melewati validasi.
-   */
+  /** Melewati validasi jika `SKIP_ENV_VALIDATION` diisi. */
   skipValidation: !!process.env.SKIP_ENV_VALIDATION,
-  /**
-   * String kosong dianggap belum diisi.
-   */
+  /** String kosong dianggap belum diisi. */
   emptyStringAsUndefined: true,
 });

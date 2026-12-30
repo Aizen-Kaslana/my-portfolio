@@ -1,13 +1,11 @@
-/**
- * Env divalidasi saat build dan dev. Lewati dengan `SKIP_ENV_VALIDATION`.
- */
+/** Memvalidasi environment variable. */
 import "./src/env.js";
 
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
-/** Halaman tidak bisa ditempel di situs lain, dan jenis file tidak ditebak browser. */
+/** Header keamanan untuk semua halaman. */
 const securityHeaders = [
   {
     key: "Content-Security-Policy",
@@ -26,13 +24,15 @@ const securityHeaders = [
 /** @type {import("next").NextConfig} */
 const config = {
   poweredByHeader: false,
+  // Menempatkan metadata di `<head>` untuk semua pengunjung.
+  htmlLimitedBots: /.*/,
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
   experimental: {
-    // Halaman dashboard yang baru dibuka tampil lagi tanpa menunggu server. Dibuang setelah ada perubahan data.
+    // Menyimpan halaman dashboard di browser selama 30 detik.
     staleTimes: { dynamic: 30 },
   },
   images: {
-    // Gambar yang diunggah disajikan lewat jsDelivr.
+    // Mengizinkan gambar dari jsDelivr.
     remotePatterns: [
       { protocol: "https", hostname: "cdn.jsdelivr.net", pathname: "/gh/**" },
     ],

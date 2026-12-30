@@ -26,7 +26,7 @@ const findPublished = (db: Database) =>
 const notFound = () =>
   new TRPCError({ code: "NOT_FOUND", message: "Project tidak ditemukan." });
 
-/** Menyaring HTML, lalu memastikan project terbit punya isi Indonesia yang lengkap (FR-19). */
+/** Menyaring dan memeriksa isi project sebelum disimpan. */
 const prepare = (input: z.output<typeof projectInput>) => {
   const contentId = sanitizeContent(input.contentId);
   const contentEn = sanitizeContent(input.contentEn ?? "");
@@ -50,7 +50,7 @@ const prepare = (input: z.output<typeof projectInput>) => {
   return values;
 };
 
-/** `zenith`, lalu `zenith-2` kalau sudah dipakai project lain. */
+/** Membuat slug unik, contoh: `zenith-2`. */
 const createSlug = async (db: Database, title: string, ownId = "") => {
   const base = toSlug(title);
   const rows = await db
@@ -118,7 +118,7 @@ export const projectRouter = createTRPCRouter({
         createSlug(ctx.db, values.title, input.id),
       ]);
       if (!current) throw notFound();
-      // Alamat project yang sudah terbit tidak berubah, supaya link yang dibagikan tetap jalan.
+      // Slug project yang sudah terbit tidak diubah.
       const slug = current.status === "published" ? current.slug : newSlug;
       await ctx.db
         .update(project)

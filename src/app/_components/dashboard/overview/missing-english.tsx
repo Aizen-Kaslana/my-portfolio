@@ -5,7 +5,7 @@ import { ProjectCover } from "@/components/project-cover";
 import { Badge } from "@/components/ui/badge";
 import { type Project } from "@/lib/types";
 
-/** Project yang kolom Inggrisnya belum lengkap (FR-20). */
+/** Daftar project yang belum memiliki versi Inggris lengkap. */
 export function MissingEnglish({ projects }: { projects: Project[] }) {
   return (
     <Panel title="Belum ada versi Inggris">

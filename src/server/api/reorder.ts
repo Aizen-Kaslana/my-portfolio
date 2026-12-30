@@ -11,7 +11,7 @@ import {
 type SortableTable =
   typeof project | typeof experience | typeof skillGroup | typeof skill;
 
-/** Menyimpan urutan baru dalam satu transaksi. Id yang tidak dikenal diabaikan. */
+/** Menyimpan urutan baru dalam satu transaksi. */
 export const saveOrder = (
   db: typeof database,
   table: SortableTable,

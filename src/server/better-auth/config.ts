@@ -21,17 +21,17 @@ export const auth = betterAuth({
       clientSecret: env.GOOGLE_CLIENT_SECRET,
     },
   },
-  // Sesi dan penggunanya dibaca dengan satu query.
+  // Membaca sesi dan pengguna dalam satu query.
   advanced: { database: { joins: true } },
   onAPIError: { errorURL: `${env.NEXT_PUBLIC_APP_URL}/login` },
   databaseHooks: {
     user: {
       create: {
         before: async (user) => {
-          // Email yang belum dibuktikan Google sebagai milik akunnya ikut ditolak.
+          // Menolak email yang belum terverifikasi atau bukan admin.
           if (!user.emailVerified || !isAdminEmail(user.email)) {
             throw new APIError("FORBIDDEN", {
-              // Menjadi `?error=not_admin` di halaman login.
+              // Diteruskan ke halaman login sebagai `?error=not_admin`.
               code: "not_admin",
               message: "Akun tidak terdaftar",
             });
@@ -41,5 +41,3 @@ export const auth = betterAuth({
     },
   },
 });
-
-export type Session = typeof auth.$Infer.Session;

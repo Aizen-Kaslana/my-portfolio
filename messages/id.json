@@ -1,6 +1,7 @@
 {
   "Nav": {
     "label": "Navigasi utama",
+    "skip": "Langsung ke isi",
     "menu": "Menu",
     "openMenu": "Buka menu",
     "switchLanguage": "Ganti ke bahasa Inggris",

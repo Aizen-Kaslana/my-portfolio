@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-/** Alamat yang tidak dikenal memakai halaman 404 dua bahasa. */
+/** Mengarahkan alamat yang tidak dikenal ke halaman 404. */
 export default function UnknownPage() {
   notFound();
 }

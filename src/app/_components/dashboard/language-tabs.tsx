@@ -8,13 +8,18 @@ type LanguageTabsProps = {
   onChange: (language: Language) => void;
 };
 
-/** Pilihan bahasa isian. Kolom Inggris boleh menyusul (FR-19). */
+/** Tab untuk memilih bahasa input. */
 export function LanguageTabs({ value, onChange }: LanguageTabsProps) {
   return (
     <Tabs value={value} onValueChange={(next) => onChange(next as Language)}>
       <TabsList aria-label="Bahasa isian">
-        <TabsTrigger value="id">Indonesia</TabsTrigger>
-        <TabsTrigger value="en">Inggris</TabsTrigger>
+        {/* Tab ini tidak memiliki panel, sehingga `aria-controls` dikosongkan. */}
+        <TabsTrigger value="id" aria-controls={undefined}>
+          Indonesia
+        </TabsTrigger>
+        <TabsTrigger value="en" aria-controls={undefined}>
+          Inggris
+        </TabsTrigger>
       </TabsList>
     </Tabs>
   );

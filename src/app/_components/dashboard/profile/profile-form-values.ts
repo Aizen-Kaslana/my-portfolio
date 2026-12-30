@@ -1,6 +1,6 @@
 import { type Profile } from "@/lib/types";
 
-/** Isian form. Teks kosong tetap berupa string, supaya cocok dengan input. */
+/** Tipe nilai form profil. */
 export type ProfileFormValues = {
   [Key in keyof Profile]: Key extends "photoUrl" | "cvIdUrl" | "cvEnUrl"
     ? string | null

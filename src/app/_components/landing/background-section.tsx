@@ -9,7 +9,7 @@ type BackgroundSectionProps = {
   organizations: Experience[];
 };
 
-/** Pendidikan dan organisasi, berdampingan mulai `md`. */
+/** Bagian pendidikan dan organisasi. */
 export function BackgroundSection({
   education,
   organizations,

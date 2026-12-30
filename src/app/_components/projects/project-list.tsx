@@ -27,7 +27,7 @@ export function ProjectList({ projects }: { projects: Project[] }) {
         <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {projects.map((project) => (
             <li key={project.id} className="flex">
-              <ProjectCard project={project} />
+              <ProjectCard project={project} titleAs="h2" />
             </li>
           ))}
         </ul>

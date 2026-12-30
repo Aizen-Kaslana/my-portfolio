@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 
-export function TechTag({ name }: { name: string }) {
+function TechTag({ name }: { name: string }) {
   return (
     <Badge variant="secondary" className="max-w-full shrink whitespace-normal">
       {name}

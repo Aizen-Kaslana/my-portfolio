@@ -1,4 +1,4 @@
-/** Bentuk data mengikuti tabel di PRD bagian 8. */
+/** Tipe data utama, sesuai dengan tabel database. */
 
 export type Language = "id" | "en";
 
@@ -32,7 +32,7 @@ export type Project = {
   techStack: string[];
   repoUrl: string | null;
   demoUrl: string | null;
-  /** Bulan dalam format `YYYY-MM`. */
+  /** Format `YYYY-MM`. */
   startDate: string | null;
   endDate: string | null;
   status: ProjectStatus;
@@ -52,7 +52,7 @@ export type Experience = {
   descriptionId: string | null;
   descriptionEn: string | null;
   startDate: string;
-  /** Kosong berarti masih berjalan. */
+  /** Kosong jika masih berjalan. */
   endDate: string | null;
   sortOrder: number;
 };
@@ -76,7 +76,7 @@ export type GithubSettings = {
 export type GithubSummary = {
   publicRepos: number;
   contributions: number;
-  /** Lima bahasa teratas. `null` berarti gabungan sisanya. */
+  /** Lima bahasa teratas, dengan `null` untuk gabungan sisanya. */
   languages: { name: string | null; percent: number }[];
   recentRepos: {
     name: string;
@@ -87,15 +87,15 @@ export type GithubSummary = {
   fetchedAt: Date;
 };
 
-/** Data mentah dari GitHub, disimpan di `github_cache`. Ringkasannya dihitung saat dibaca. */
-export type GithubRepo = {
+/** Data mentah dari GitHub. */
+type GithubRepo = {
   name: string;
   url: string;
   isFork: boolean;
-  /** Tanggal ISO. Kosong kalau repo belum pernah di-push. */
+  /** Tanggal push terakhir dalam format ISO. */
   pushedAt: string | null;
   primaryLanguage: string | null;
-  /** Ukuran kode per bahasa, dalam byte. */
+  /** Ukuran kode per bahasa dalam byte. */
   languages: { name: string; size: number }[];
 };
 

@@ -9,7 +9,7 @@ export const getSession = cache(async () =>
   auth.api.getSession({ headers: await headers() }),
 );
 
-/** Dipanggil di layout dan setiap halaman dashboard, karena layout tidak dijalankan ulang saat pindah halaman. */
+/** Memastikan pengguna adalah admin. Wajib dipanggil di setiap halaman dashboard. */
 export const requireAdmin = async () => {
   const session = await getSession();
   if (!session) redirect("/login");

@@ -1,6 +1,6 @@
 import { LoaderCircle } from "lucide-react";
 
-/** Pop up kecil selama proses berjalan. Klik ditahan supaya tidak terkirim dua kali. */
+/** Pop-up yang tampil selama proses berjalan. */
 export function SavingDialog({ label }: { label: string }) {
   return (
     <div className="bg-foreground/20 animate-in fade-in fixed inset-0 z-50 flex cursor-wait items-center justify-center p-6 duration-200">

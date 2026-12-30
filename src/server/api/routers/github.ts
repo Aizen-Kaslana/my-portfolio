@@ -19,7 +19,7 @@ type Database = typeof database;
 const ONE_HOUR = 60 * 60 * 1000;
 const RETRY_DELAY = 60 * 1000;
 
-/** Kegagalan terakhir. Selama semenit GitHub tidak dihubungi lagi, supaya pengunjung tidak menghabiskan kuotanya. */
+/** Waktu kegagalan terakhir, untuk memberi jeda sebelum mencoba lagi. */
 let lastFailure: { username: string; at: number; problem: string } | null =
   null;
 
@@ -49,7 +49,7 @@ const getMessage = (error: unknown) =>
     ? error.message
     : "GitHub tidak bisa dihubungi. Coba lagi nanti.";
 
-/** Data yang lebih tua dari satu jam diambil ulang. Kalau gagal, data terakhir tetap dipakai (FR-08). */
+/** Memperbarui data GitHub jika sudah lebih dari satu jam. */
 const readCache = async (db: Database) => {
   const [settings, cached] = await Promise.all([
     readSettings(db),
@@ -86,7 +86,7 @@ const toTRPCError = (error: unknown) =>
   });
 
 export const githubRouter = createTRPCRouter({
-  /** `null` kalau belum pernah ada data, supaya panelnya tidak ditampilkan (FR-02). */
+  /** Ringkasan GitHub untuk landing, `null` jika belum ada data. */
   summary: publicProcedure.query(async ({ ctx }) => {
     const { settings, cache } = await readCache(ctx.db);
     return cache
@@ -95,7 +95,7 @@ export const githubRouter = createTRPCRouter({
   }),
 
   getSettings: adminProcedure.query(async ({ ctx }) => {
-    // Alasan gagal hanya dikirim ke admin.
+    // Penyebab kegagalan hanya dikirim ke admin.
     const { settings, cache, problem } = await readCache(ctx.db);
     return {
       ...settings,
@@ -109,7 +109,7 @@ export const githubRouter = createTRPCRouter({
     .input(githubSettingsInput)
     .mutation(async ({ ctx, input }) => {
       const current = await readSettings(ctx.db);
-      // Nama pengguna baru diperiksa ke GitHub sebelum disimpan.
+      // Memeriksa nama pengguna ke GitHub sebelum disimpan.
       if (current.username !== input.username && env.GITHUB_READ_TOKEN) {
         try {
           await refreshCache(ctx.db, input.username);

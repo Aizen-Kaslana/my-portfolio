@@ -6,10 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { UnsavedChangesDialog } from "@/components/unsaved-changes-dialog";
 import { setBackHandler } from "@/lib/back-guard";
 
-/**
- * Meninggalkan form yang belum disimpan memunculkan peringatan (FR-28): lewat link, tombol Kembali,
- * menutup tab, atau aksi di dalam halaman yang dibungkus `guard`.
- */
+/** Menampilkan peringatan sebelum meninggalkan form yang belum disimpan. */
 export const useUnsavedGuard = (isDirty: boolean) => {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -37,12 +34,13 @@ export const useUnsavedGuard = (isDirty: boolean) => {
         !event.shiftKey;
       if (!link?.href || link.target === "_blank" || !isPlainClick) return;
       if (link.origin !== window.location.origin) return;
+      if (link.getAttribute("href")?.startsWith("#")) return;
       event.preventDefault();
       event.stopPropagation();
       ask(() => router.push(link.pathname + link.search + link.hash));
     };
 
-    // Batalkan perpindahan, lalu kembalikan alamatnya sambil bertanya.
+    // Membatalkan navigasi mundur sampai pengguna mengonfirmasi.
     const handlePopState = (event: PopStateEvent) => {
       if (isLeaving.current) return;
       event.stopImmediatePropagation();

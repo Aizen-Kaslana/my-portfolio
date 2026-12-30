@@ -2,7 +2,7 @@ import { type Project } from "./types";
 
 export const MAX_FEATURED = 4;
 
-/** Maksimal 4 pilihan admin. Kalau belum ada, 4 teratas menurut urutan (FR-13). */
+/** Memilih project yang tampil di landing. */
 export const getLandingProjects = (published: Project[]) => {
   const featured = published.filter((project) => project.isFeatured);
   return (featured.length > 0 ? featured : published).slice(0, MAX_FEATURED);

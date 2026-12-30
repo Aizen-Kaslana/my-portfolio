@@ -11,7 +11,7 @@ type PanelProps = {
   children: ReactNode;
 };
 
-/** Kartu dashboard dengan kepala biru muda. */
+/** Kartu dashboard dengan judul dan tombol aksi. */
 export function Panel({
   title,
   icon,

@@ -3,14 +3,14 @@ import { toast } from "sonner";
 import { applyOptimistic, showError, sortByIds } from "@/lib/optimistic";
 import { api, type RouterOutputs } from "@/trpc/react";
 
-/** Data kelompok skill beserta semua perubahannya. */
+/** Mengelola data dan perubahan grup keahlian. */
 export const useSkillActions = (initial: RouterOutputs["skill"]["list"]) => {
   const query = api.useUtils().skill.list;
   const { data: groups } = api.skill.list.useQuery(undefined, {
     initialData: initial,
   });
 
-  // Penambahan menunggu server, karena id-nya dibuat di sana.
+  // Menunggu server karena id dibuat di database.
   const refresh = (message: string) => ({
     onSuccess: () => {
       toast.success(message);

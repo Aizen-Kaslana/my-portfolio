@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from "react";
 
 type Activity = {
-  /** Berpindah halaman lewat link atau `router.push`. */
+  /** Status perpindahan halaman. */
   isNavigating: boolean;
-  /** Pekerjaan di luar tRPC yang ditunggu, seperti unggah file. */
+  /** Daftar proses yang berjalan di luar tRPC. */
   tasks: string[];
 };
 
@@ -24,17 +24,17 @@ export const finishNavigation = () => {
   if (activity.isNavigating) update({ isNavigating: false });
 };
 
-/** Dipanggil Next.js saat mulai pindah. Pindah ke bagian lain di halaman yang sama tidak dihitung. */
+/** Menandai awal perpindahan halaman. */
 export const startNavigation = (url: string) => {
   const { pathname } = new URL(url, window.location.href);
   if (pathname === window.location.pathname) return finishNavigation();
   clearTimeout(navigationTimer);
-  // Pengaman kalau perpindahannya batal.
+  // Batas waktu jika perpindahan halaman batal.
   navigationTimer = setTimeout(finishNavigation, NAVIGATION_TIMEOUT);
   update({ isNavigating: true });
 };
 
-/** Menampilkan pop up dengan pesan `label` sampai `task` selesai. */
+/** Menampilkan pop-up sampai `task` selesai. */
 export const trackTask = async <T>(label: string, task: () => Promise<T>) => {
   update({ tasks: [...activity.tasks, label] });
   try {

@@ -10,5 +10,5 @@ const body = Source_Sans_3({
   variable: "--font-source-sans-3",
 });
 
-/** Dipasang di elemen `<html>` setiap root layout. */
+/** Kelas font untuk elemen `<html>`. */
 export const fontVariables = `${heading.variable} ${body.variable}`;

@@ -10,7 +10,7 @@ type TextareaFieldProps = {
   onChange: (value: string) => void;
 };
 
-/** Isian panjang dengan penghitung karakter. Tingginya tetap, teks yang lebih panjang di-scroll di dalamnya. */
+/** Kolom teks panjang dengan penghitung karakter. */
 export function TextareaField({
   id,
   label,

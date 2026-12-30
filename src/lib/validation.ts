@@ -8,7 +8,7 @@ const text = (label: string, max: number) =>
   z.string().trim().max(max, `${label} maksimal ${max} karakter.`);
 const requiredText = (label: string, max: number) =>
   text(label, max).min(1, `${label} wajib diisi.`);
-/** Isian kosong disimpan sebagai `null`, supaya teks Indonesia menjadi cadangan. */
+/** Teks opsional, disimpan sebagai `null` jika kosong. */
 const optionalText = (label: string, max: number) =>
   text(label, max)
     .nullable()

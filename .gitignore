@@ -7,6 +7,10 @@
 
 # testing
 /coverage
+/.e2e/
+/.e2e-results/
+/test-results/
+/playwright-report/
 
 # database
 /prisma/db.sqlite

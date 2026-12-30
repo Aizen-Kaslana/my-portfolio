@@ -14,10 +14,10 @@ import { createQueryClient } from "./query-client";
 let clientQueryClientSingleton: QueryClient | undefined = undefined;
 const getQueryClient = () => {
   if (typeof window === "undefined") {
-    // Server: always make a new query client
+    // Server: selalu membuat query client baru.
     return createQueryClient();
   }
-  // Browser: use singleton pattern to keep the same query client
+  // Browser: memakai satu query client yang sama.
   clientQueryClientSingleton ??= createQueryClient();
 
   return clientQueryClientSingleton;
@@ -25,18 +25,10 @@ const getQueryClient = () => {
 
 export const api = createTRPCReact<AppRouter>();
 
-/**
- * Inference helper for inputs.
- *
- * @example type HelloInput = RouterInputs['example']['hello']
- */
+/** Tipe input untuk setiap prosedur. */
 export type RouterInputs = inferRouterInputs<AppRouter>;
 
-/**
- * Inference helper for outputs.
- *
- * @example type HelloOutput = RouterOutputs['example']['hello']
- */
+/** Tipe output untuk setiap prosedur. */
 export type RouterOutputs = inferRouterOutputs<AppRouter>;
 
 export function TRPCReactProvider(props: { children: React.ReactNode }) {
@@ -46,7 +38,7 @@ export function TRPCReactProvider(props: { children: React.ReactNode }) {
     api.createClient({
       links: [
         loggerLink({
-          // Isian yang ditolak server (4xx) sudah tampil di toaster, jadi tidak dicatat sebagai galat.
+          // Hanya mencatat galat server di konsol.
           enabled: (op) => {
             if (
               op.direction === "down" &&
@@ -58,7 +50,7 @@ export function TRPCReactProvider(props: { children: React.ReactNode }) {
             return process.env.NODE_ENV === "development";
           },
         }),
-        // Bukan versi stream, supaya cache halaman publik sudah dibersihkan sebelum jawaban dikirim.
+        // Tanpa streaming agar cache dibersihkan sebelum respons dikirim.
         httpBatchLink({
           transformer: SuperJSON,
           maxItems: MAX_BATCH_SIZE,

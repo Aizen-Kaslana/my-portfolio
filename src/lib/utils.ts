@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
-// Ukuran teks di globals.css harus didaftarkan, supaya tidak dikira warna teks.
+// Mendaftarkan ukuran teks khusus dari `globals.css`.
 const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {

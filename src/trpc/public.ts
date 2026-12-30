@@ -4,14 +4,14 @@ import { createCaller } from "@/server/api/root";
 import { cacheContent } from "@/server/cache";
 import { db } from "@/server/db";
 
-/** Tanpa sesi dan tanpa header, supaya halaman publik bisa disimpan sebagai halaman statis. */
+/** Pemanggil tRPC tanpa sesi untuk halaman publik. */
 const caller = createCaller({
   db,
   getSession: async () => null,
   headers: new Headers(),
 });
 
-/** Data halaman publik lewat tRPC, disimpan di cache sampai ada perubahan dari dashboard. */
+/** Data halaman publik yang disimpan di cache. */
 export const publicApi = {
   profile: () => cacheContent("profile", () => caller.profile.get()),
   featuredProjects: () =>

@@ -5,7 +5,7 @@ import { routing } from "@/i18n/routing";
 export default createMiddleware(routing);
 
 export const config = {
-  // Lewati rute tanpa versi bahasa dan semua file statis (yang memuat titik).
+  // Mengecualikan rute tanpa versi bahasa dan file statis.
   matcher: [
     "/((?!(?:api|_next|_vercel|cv|login|dashboard|opengraph-image)(?:/|$)|.*\\..*).*)",
   ],

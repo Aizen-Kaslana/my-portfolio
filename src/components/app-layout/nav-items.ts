@@ -12,7 +12,7 @@ export const navItems = [
   { label: "GitHub", href: "/dashboard/github", icon: null },
 ] as const;
 
-/** `/dashboard` hanya aktif di halamannya sendiri, menu lain juga di halaman turunannya. */
+/** Memeriksa apakah menu sesuai dengan halaman yang dibuka. */
 export const isActivePath = (pathname: string, href: string) =>
   href === "/dashboard"
     ? pathname === href

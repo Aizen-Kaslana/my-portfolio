@@ -5,7 +5,7 @@ import {
 import { type Project } from "@/lib/types";
 import { type RouterInputs } from "@/trpc/react";
 
-/** Isian form. Teks kosong tetap berupa string, supaya cocok dengan input. */
+/** Tipe nilai form project. */
 export type ProjectFormValues = {
   title: string;
   summaryId: string;

@@ -29,7 +29,7 @@ export function ProjectDetail({ project }: { project: Project }) {
       )}
       <div className="mt-10 grid gap-10 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_18.75rem] lg:gap-x-36">
         <ProjectInfo project={project} />
-        {/* HTML sudah disaring di server sebelum disimpan (PRD bagian 10). */}
+        {/* HTML sudah disaring di server sebelum disimpan. */}
         <div
           className="rich-content text-body text-muted-foreground max-w-2xl lg:order-first"
           dangerouslySetInnerHTML={{

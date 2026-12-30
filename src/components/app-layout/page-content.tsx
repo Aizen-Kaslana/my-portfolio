@@ -7,10 +7,7 @@ import { PageSkeleton } from "./page-skeleton";
 
 const SKELETON_DELAY = 150;
 
-/**
- * Isi halaman, diganti kerangka kalau perpindahannya tidak langsung selesai.
- * Sengaja tidak memakai `loading.tsx`: di Next.js 15.5 perpindahan ke form project kadang macet karenanya.
- */
+/** Menampilkan skeleton selama perpindahan halaman. Pengganti `loading.tsx`, yang dapat macet di Next.js 15.5. */
 export function PageContent({ children }: { children: ReactNode }) {
   const { isNavigating } = useActivity();
   const [isSlow, setIsSlow] = useState(false);

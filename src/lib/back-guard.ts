@@ -2,7 +2,7 @@ type Handler = (event: PopStateEvent) => void;
 
 let handler: Handler | null = null;
 
-/** Hanya satu form yang dijaga pada satu waktu. */
+/** Mendaftarkan penanganan tombol Kembali. */
 export const setBackHandler = (next: Handler | null) => {
   handler = next;
 };

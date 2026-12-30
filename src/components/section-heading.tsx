@@ -2,7 +2,7 @@ import { type ReactNode } from "react";
 
 type SectionHeadingProps = { children: ReactNode; action?: ReactNode };
 
-/** Judul section landing dengan garis biru di kiri dan tautan opsional di kanan. */
+/** Judul section dengan tautan opsional. */
 export function SectionHeading({ children, action }: SectionHeadingProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">

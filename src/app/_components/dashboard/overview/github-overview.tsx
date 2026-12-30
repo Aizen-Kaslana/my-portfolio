@@ -6,7 +6,7 @@ import { type GithubSummary } from "@/lib/types";
 type GithubOverviewProps = {
   username: string;
   summary: GithubSummary | null;
-  /** Alasan data gagal diambil. */
+  /** Penyebab data gagal diambil. */
   problem: string | null;
 };
 
@@ -34,7 +34,7 @@ export function GithubOverview({
       action={<p className="text-small text-muted-foreground">@{username}</p>}
     >
       {stats ? (
-        <dl className="grid gap-4 p-4 sm:grid-cols-3 md:px-7 md:py-5">
+        <dl className="grid gap-4 p-4 sm:grid-cols-[1fr_1fr_1.4fr] md:px-7 md:py-5">
           {stats.map(({ label, value }) => (
             <div
               key={label}

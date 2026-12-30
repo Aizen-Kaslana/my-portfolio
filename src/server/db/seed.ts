@@ -8,7 +8,7 @@ import {
   skillGroup,
 } from "./schema";
 
-/** Isi awal (PRD bagian 8). Tabel yang sudah berisi tidak disentuh. Jalankan dengan `bun run db:seed`. */
+/** Mengisi data awal untuk tabel yang masih kosong. */
 
 const zenithContentId = `<h2>Tentang Zenith</h2><p>Saat uang saku masuk di awal bulan, sulit memperkirakan berapa yang masih bisa dibelanjakan setiap hari. Zenith membantu mahasiswa melihat arus kas tanpa harus menyusun lembar kerja sendiri.</p><p>Setiap transaksi dikelompokkan berdasarkan kategori. Ringkasan bulanan memperlihatkan selisih antara pemasukan dan pengeluaran, beserta perubahan dari bulan sebelumnya.</p><h2>Fitur utama</h2><ul><li>Catat pemasukan dan pengeluaran harian dalam rupiah.</li><li>Bandingkan pengeluaran untuk makan, transportasi, dan kebutuhan kuliah.</li><li>Tinjau sisa anggaran sebelum merencanakan pengeluaran berikutnya.</li></ul><h2>Cara kerja</h2><p>Saya menggunakan Next.js dan TypeScript untuk menyatukan formulir transaksi dan tampilan laporan. Data tersimpan di Turso, lalu dikelompokkan berdasarkan tanggal dan kategori.</p><p><a href="https://nextjs.org/docs">Dokumentasi Next.js</a> &nbsp; <a href="https://docs.turso.tech">Dokumentasi Turso</a></p>`;
 

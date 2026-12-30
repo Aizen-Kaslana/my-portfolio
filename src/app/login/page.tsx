@@ -6,7 +6,7 @@ import { LoginPanel } from "@/app/_components/login/login-panel";
 import { isAdminEmail } from "@/server/better-auth/admin";
 import { getSession } from "@/server/better-auth/server";
 
-/** Pembatalan dan gangguan dari Google dibedakan dari akun yang memang ditolak. */
+/** Menentukan pesan galat login. */
 const getErrorMessage = (error: string | undefined) => {
   if (!error) return null;
   if (error === "access_denied") return "Login dibatalkan.";

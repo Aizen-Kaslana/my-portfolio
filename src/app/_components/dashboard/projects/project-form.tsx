@@ -58,7 +58,7 @@ export function ProjectForm({ project }: { project?: Project }) {
       return;
     }
     toast.success(getSavedMessage(project?.status, status));
-    // Daftar lama dibuang, jadi halaman daftar memakai data baru yang dibawanya sendiri.
+    // Menghapus cache agar daftar project memuat data terbaru.
     queryClient.removeQueries({ queryKey: getQueryKey(api.project.listAll) });
     router.push("/dashboard/projects");
     router.refresh();

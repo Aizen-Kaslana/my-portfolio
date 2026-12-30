@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { formatPeriod, localize } from "@/lib/format";
 import { type Project } from "@/lib/types";
 
-/** Kotak info di samping isi, pindah ke atas isi di bawah `lg`. */
+/** Kotak informasi peran, periode, dan teknologi project. */
 export function ProjectInfo({ project }: { project: Project }) {
   const t = useTranslations("Projects");
   const locale = useLocale();

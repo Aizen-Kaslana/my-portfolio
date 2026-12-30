@@ -9,7 +9,7 @@ import { TRPCReactProvider } from "@/trpc/react";
 
 type RootDocumentProps = { lang: string; children: ReactNode };
 
-/** Kerangka `<html>` bersama untuk halaman publik, login, dan dashboard. */
+/** Kerangka HTML untuk semua halaman. */
 export function RootDocument({ lang, children }: RootDocumentProps) {
   return (
     <html lang={lang} className={fontVariables}>

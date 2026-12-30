@@ -1,22 +1,9 @@
 "use client";
 
-import {
-  AlignCenter,
-  AlignLeft,
-  AlignRight,
-  Bold,
-  Heading,
-  Italic,
-  Link as LinkIcon,
-  List,
-  ListOrdered,
-  Underline,
-  type LucideIcon,
-} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { EditorLinkDialog } from "@/components/editor-link-dialog";
-import { cn } from "@/lib/utils";
+import { EditorToolbar } from "@/components/editor-toolbar";
 
 type RichTextEditorProps = {
   value: string;
@@ -25,30 +12,9 @@ type RichTextEditorProps = {
   placeholder?: string;
 };
 
-type Tool = { label: string; icon: LucideIcon; command: string };
-
-const toolGroups: Tool[][] = [
-  [
-    { label: "Tebal", icon: Bold, command: "bold" },
-    { label: "Miring", icon: Italic, command: "italic" },
-    { label: "Garis bawah", icon: Underline, command: "underline" },
-  ],
-  [
-    { label: "Daftar poin", icon: List, command: "insertUnorderedList" },
-    {
-      label: "Daftar bernomor",
-      icon: ListOrdered,
-      command: "insertOrderedList",
-    },
-    { label: "Rata kiri", icon: AlignLeft, command: "justifyLeft" },
-    { label: "Rata tengah", icon: AlignCenter, command: "justifyCenter" },
-    { label: "Rata kanan", icon: AlignRight, command: "justifyRight" },
-  ],
-];
-
 const emptyValues = ["", "<br>", "<p><br></p>"];
 
-/** Editor teks dari Fabis, disesuaikan dengan token warna dan ditambah tombol link. */
+/** Editor teks dengan format dan link. */
 export function RichTextEditor({
   value,
   onChange,
@@ -118,28 +84,11 @@ export function RichTextEditor({
 
   return (
     <div className="border-input focus-within:border-primary focus-within:ring-primary bg-surface overflow-hidden rounded-md border focus-within:ring-1">
-      <div
-        role="toolbar"
-        aria-label="Format teks"
-        className="bg-background flex flex-wrap items-center border-b px-1"
-      >
-        <ToolButton label="Judul" icon={Heading} onClick={toggleHeading} />
-        {toolGroups.map((tools) => (
-          <div key={tools[0]?.command} className="contents">
-            <ToolDivider />
-            {tools.map(({ label, icon, command }) => (
-              <ToolButton
-                key={command}
-                label={label}
-                icon={icon}
-                onClick={() => run(command)}
-              />
-            ))}
-          </div>
-        ))}
-        <ToolDivider />
-        <ToolButton label="Link" icon={LinkIcon} onClick={openLinkDialog} />
-      </div>
+      <EditorToolbar
+        onCommand={run}
+        onHeading={toggleHeading}
+        onLink={openLinkDialog}
+      />
       <div className="relative">
         {!value && placeholder && (
           <span className="text-muted-foreground pointer-events-none absolute top-5 left-5">
@@ -163,30 +112,5 @@ export function RichTextEditor({
         onSubmit={insertLink}
       />
     </div>
-  );
-}
-
-function ToolDivider() {
-  return <span aria-hidden="true" className="bg-border mx-1 h-5 w-px" />;
-}
-
-type ToolButtonProps = { label: string; icon: LucideIcon; onClick: () => void };
-
-function ToolButton({ label, icon: Icon, onClick }: ToolButtonProps) {
-  return (
-    <button
-      type="button"
-      title={label}
-      aria-label={label}
-      // Supaya teks yang sedang dipilih tidak hilang saat tombol ditekan.
-      onMouseDown={(event) => event.preventDefault()}
-      onClick={onClick}
-      className={cn(
-        "text-muted-foreground hover:text-primary flex h-11 w-9.5 cursor-pointer items-center justify-center rounded-sm",
-        "focus-visible:outline-primary focus-visible:outline-2 focus-visible:-outline-offset-2",
-      )}
-    >
-      <Icon aria-hidden="true" className="size-4.5" />
-    </button>
   );
 }

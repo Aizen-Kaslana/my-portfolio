@@ -10,16 +10,25 @@ import { localize } from "@/lib/format";
 import { type Project } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-type ProjectCardProps = { project: Project; size?: "default" | "large" };
+type ProjectCardProps = {
+  project: Project;
+  size?: "default" | "large";
+  /** Tingkat heading untuk judul card. */
+  titleAs?: "h2" | "h3";
+};
 
-export function ProjectCard({ project, size = "default" }: ProjectCardProps) {
+export function ProjectCard({
+  project,
+  size = "default",
+  titleAs: Title = "h3",
+}: ProjectCardProps) {
   const t = useTranslations("Projects");
   const locale = useLocale();
   const href = `/projects/${project.slug}`;
 
   return (
     <Card className="hover:border-primary w-full transition-colors">
-      {/* Judul di bawah sudah menjadi tautan, jadi sampul dilewati keyboard dan pembaca layar. */}
+      {/* Dilewati pembaca layar karena judul sudah berupa tautan. */}
       <Link href={href} tabIndex={-1} aria-hidden="true">
         <ProjectCover
           src={project.coverUrl}
@@ -28,7 +37,7 @@ export function ProjectCard({ project, size = "default" }: ProjectCardProps) {
         />
       </Link>
       <div className="flex flex-1 flex-col p-5">
-        <h3
+        <Title
           className={cn(
             "font-semibold",
             size === "large" ? "text-heading" : "text-subheading",
@@ -37,7 +46,7 @@ export function ProjectCard({ project, size = "default" }: ProjectCardProps) {
           <Link href={href} className="hover:text-primary">
             {project.title}
           </Link>
-        </h3>
+        </Title>
         <p className="text-body mt-0.5">
           {localize(locale, project.summaryId, project.summaryEn)}
         </p>

@@ -3,32 +3,16 @@
 import { Pencil, Plus, X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 
-import { Field } from "@/app/_components/dashboard/field";
-import { LanguageTabs } from "@/app/_components/dashboard/language-tabs";
 import {
   fromEndValue,
-  MonthSelect,
   toEndValue,
 } from "@/app/_components/dashboard/month-select";
-import { Panel, PanelBody } from "@/app/_components/dashboard/panel";
-import { TextareaField } from "@/app/_components/dashboard/textarea-field";
+import { Panel } from "@/app/_components/dashboard/panel";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { LIMITS } from "@/lib/limits";
 import { showError } from "@/lib/optimistic";
-import {
-  type Experience,
-  type ExperienceType,
-  type Language,
-} from "@/lib/types";
+import { type Experience, type ExperienceType } from "@/lib/types";
 import { api } from "@/trpc/react";
+import { ExperienceFields, type ExperienceValues } from "./experience-fields";
 import { experienceTypes } from "./experience-types";
 
 type ExperienceFormProps = {
@@ -48,7 +32,7 @@ export function ExperienceForm({
   onClose,
   onDelete,
 }: ExperienceFormProps) {
-  const [initial] = useState(() => ({
+  const [initial] = useState<ExperienceValues>(() => ({
     type: item?.type ?? defaultType,
     organization: item?.organization ?? "",
     startDate: item?.startDate ?? "",
@@ -59,14 +43,12 @@ export function ExperienceForm({
     descriptionEn: item?.descriptionEn ?? "",
   }));
   const [values, setValues] = useState(initial);
-  const [language, setLanguage] = useState<Language>("id");
   const create = api.experience.create.useMutation();
   const update = api.experience.update.useMutation();
-  const suffix = language === "id" ? "Id" : "En";
   const labels = experienceTypes.find(({ value }) => value === values.type)!;
   const HeaderIcon = item ? Pencil : Plus;
 
-  const change = (next: Partial<typeof initial>) =>
+  const change = (next: Partial<ExperienceValues>) =>
     setValues((current) => ({ ...current, ...next }));
 
   const isDirty = JSON.stringify(values) !== JSON.stringify(initial);
@@ -104,72 +86,7 @@ export function ExperienceForm({
       }
     >
       <form onSubmit={(event) => void submit(event)} noValidate>
-        <PanelBody className="space-y-5">
-          <Field id="type" label="Kategori">
-            <Select
-              value={values.type}
-              onValueChange={(value) =>
-                change({ type: value as ExperienceType })
-              }
-            >
-              <SelectTrigger id="type">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {experienceTypes.map(({ value, label }) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field id="organization" label={labels.organizationLabel}>
-            <Input
-              id="organization"
-              maxLength={LIMITS.organization}
-              value={values.organization}
-              onChange={(event) => change({ organization: event.target.value })}
-            />
-          </Field>
-          <div className="grid grid-cols-2 gap-4">
-            <Field id="start" label="Mulai">
-              <MonthSelect
-                id="start"
-                value={values.startDate}
-                onChange={(startDate) => change({ startDate })}
-              />
-            </Field>
-            <Field id="end" label="Selesai">
-              <MonthSelect
-                id="end"
-                allowOngoing
-                value={values.endDate}
-                onChange={(endDate) => change({ endDate })}
-              />
-            </Field>
-          </div>
-          <LanguageTabs value={language} onChange={setLanguage} />
-          <Field id="position" label={labels.titleLabel}>
-            <Input
-              id="position"
-              maxLength={LIMITS.experienceTitle}
-              value={values[`title${suffix}`]}
-              onChange={(event) =>
-                change({ [`title${suffix}`]: event.target.value })
-              }
-            />
-          </Field>
-          <TextareaField
-            id="description"
-            label="Deskripsi"
-            value={values[`description${suffix}`]}
-            maxLength={LIMITS.experienceDescription}
-            onChange={(description) =>
-              change({ [`description${suffix}`]: description })
-            }
-          />
-        </PanelBody>
+        <ExperienceFields values={values} onChange={change} />
         <div className="flex flex-wrap justify-end gap-3 border-t p-4 md:px-6">
           {item && (
             <Button

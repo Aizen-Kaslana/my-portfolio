@@ -9,22 +9,19 @@ import { createTRPCContext } from "@/server/api/trpc";
 import { getSession } from "@/server/better-auth/server";
 import { createQueryClient } from "./query-client";
 
-/**
- * This wraps the `createTRPCContext` helper and provides the required context for the tRPC API when
- * handling a tRPC call from a React Server Component.
- */
+/** Membuat context tRPC untuk Server Component. */
 const createContext = cache(async () => {
   const heads = new Headers(await headers());
   heads.set("x-trpc-source", "rsc");
 
-  // Memakai sesi yang sudah dibaca halaman, supaya tidak diperiksa dua kali.
+  // Memakai ulang sesi yang sudah dibaca halaman.
   return { ...createTRPCContext({ headers: heads }), getSession };
 });
 
 const getQueryClient = cache(createQueryClient);
 const caller = createCaller(createContext);
 
-export const { trpc: api, HydrateClient } = createHydrationHelpers<AppRouter>(
+export const { trpc: api } = createHydrationHelpers<AppRouter>(
   caller,
   getQueryClient,
 );

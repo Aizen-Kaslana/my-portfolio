@@ -1,2 +1,2 @@
-/** Supaya impor file CSS dikenali TypeScript 6 di editor. */
+/** Deklarasi tipe untuk impor file CSS. */
 declare module "*.css";

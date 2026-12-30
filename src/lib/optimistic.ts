@@ -13,7 +13,7 @@ export const showError = (error: unknown) => {
   );
 };
 
-/** Layar berubah lebih dulu, lalu dikembalikan kalau server menolak. Pemberitahuan berhasil menunggu server. */
+/** Memperbarui tampilan lebih dulu, lalu membatalkannya jika server gagal. */
 export const applyOptimistic = async <T>(
   query: QueryHandle<T>,
   next: T,
@@ -33,7 +33,7 @@ export const applyOptimistic = async <T>(
   await query.invalidate();
 };
 
-/** Menyusun ulang item sesuai urutan id. */
+/** Mengurutkan item sesuai urutan id. */
 export const sortByIds = <T extends { id: string }>(
   items: T[],
   ids: string[],

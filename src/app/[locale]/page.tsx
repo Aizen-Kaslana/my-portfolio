@@ -1,3 +1,4 @@
+import { type Metadata } from "next";
 import { type Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 
@@ -9,14 +10,29 @@ import { GithubPanel } from "@/app/_components/landing/github-panel";
 import { Hero } from "@/app/_components/landing/hero";
 import { PlanetDecoration } from "@/app/_components/landing/planet-decoration";
 import { SkillsSection } from "@/app/_components/landing/skills-section";
+import { localize } from "@/lib/format";
+import { pageMetadata } from "@/lib/seo";
 import { type ExperienceType } from "@/lib/types";
 import { publicApi } from "@/trpc/public";
 
-export default async function HomePage({
+type HomePageProps = { params: Promise<{ locale: Locale }> };
+
+export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ locale: Locale }>;
-}) {
+}: HomePageProps): Promise<Metadata> {
+  const { locale } = await params;
+  const profile = await publicApi.profile();
+  const headline = localize(locale, profile.headlineId, profile.headlineEn);
+
+  return pageMetadata({
+    locale,
+    path: "/",
+    title: { absolute: [profile.name, headline].filter(Boolean).join(" | ") },
+    description: localize(locale, profile.summaryId, profile.summaryEn),
+  });
+}
+
+export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
 

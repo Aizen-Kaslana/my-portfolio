@@ -8,7 +8,7 @@ import { auth } from "@/server/better-auth";
 import { isAdminEmail } from "@/server/better-auth/admin";
 import { ADMIN, resetDatabase, signIn, STRANGER } from "./helpers";
 
-/** Prosedur baru otomatis dianggap khusus admin, kecuali ditambahkan di sini. */
+/** Prosedur yang boleh diakses tanpa login. */
 const PUBLIC = [
   "profile.get",
   "project.featured",

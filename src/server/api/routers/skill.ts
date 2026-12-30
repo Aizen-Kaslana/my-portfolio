@@ -43,7 +43,7 @@ export const skillRouter = createTRPCRouter({
         .where(eq(skillGroup.id, input.id)),
     ),
 
-  // Isi grup dihapus lebih dulu, karena SQLite tidak selalu menjalankan `on delete cascade`.
+  // Menghapus keahlian sebelum grupnya.
   deleteGroup: adminMutation.input(idInput).mutation(({ ctx, input }) =>
     ctx.db.transaction(async (tx) => {
       await tx.delete(skill).where(eq(skill.groupId, input.id));

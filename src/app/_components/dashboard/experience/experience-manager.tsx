@@ -5,20 +5,16 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog";
-import { EmptyState } from "@/components/empty-state";
-import { SortableList } from "@/components/sortable";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUnsavedGuard } from "@/hooks/use-unsaved-guard";
 import { applyOptimistic, sortByIds } from "@/lib/optimistic";
 import { type Experience, type ExperienceType } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { api, type RouterOutputs } from "@/trpc/react";
-import { ExperienceCard } from "./experience-card";
 import { ExperienceForm } from "./experience-form";
-import { experienceTypes } from "./experience-types";
+import { ExperienceTabs } from "./experience-tabs";
 
-/** `null` berarti form tertutup, `"new"` berarti menambah. */
+/** Status form: tertutup (`null`), tambah (`"new"`), atau ubah. */
 type Editing = Experience | "new" | null;
 
 type ExperienceManagerProps = { initial: RouterOutputs["experience"]["list"] };
@@ -39,7 +35,7 @@ export function ExperienceManager({ initial }: ExperienceManagerProps) {
   const selected = editing === "new" ? null : editing;
   const formRef = useRef<HTMLDivElement>(null);
 
-  // Di layar kecil form ada di bawah daftar, jadi halaman digulir ke form.
+  // Menggulir ke form pada layar kecil.
   useEffect(() => {
     if (editing && window.matchMedia("(width < 64rem)").matches)
       formRef.current?.scrollIntoView();
@@ -50,9 +46,9 @@ export function ExperienceManager({ initial }: ExperienceManagerProps) {
     setEditing(next);
   };
 
-  const changeType = (next: string) =>
+  const changeType = (next: ExperienceType) =>
     guard(() => {
-      setType(next as ExperienceType);
+      setType(next);
       openForm(null);
     });
 
@@ -100,55 +96,21 @@ export function ExperienceManager({ initial }: ExperienceManagerProps) {
             Tambah pengalaman
           </Button>
         </div>
-        <Tabs value={type} onValueChange={changeType} className="mt-5 gap-5">
-          <TabsList
-            variant="line"
-            className="w-full justify-start gap-0 border-b p-0"
-          >
-            {experienceTypes.map(({ value, label }) => (
-              <TabsTrigger
-                key={value}
-                value={value}
-                className="h-full flex-none px-3 sm:px-5"
-              >
-                {label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          {experienceTypes.map(({ value }) => {
-            const list = items.filter((item) => item.type === value);
-            return (
-              <TabsContent key={value} value={value}>
-                {list.length === 0 ? (
-                  <EmptyState title="Belum ada pengalaman" />
-                ) : (
-                  <SortableList
-                    ids={list.map(({ id }) => id)}
-                    onReorder={saveOrder}
-                  >
-                    <ul className="scroll-list space-y-4">
-                      {list.map((item) => (
-                        <ExperienceCard
-                          key={item.id}
-                          item={item}
-                          active={item.id === selected?.id}
-                          onEdit={() => guard(() => openForm(item))}
-                        />
-                      ))}
-                    </ul>
-                  </SortableList>
-                )}
-              </TabsContent>
-            );
-          })}
-        </Tabs>
+        <ExperienceTabs
+          items={items}
+          type={type}
+          activeId={selected?.id}
+          onTypeChange={changeType}
+          onReorder={saveOrder}
+          onEdit={(item) => guard(() => openForm(item))}
+        />
         <p className="text-small text-muted-foreground mt-5 flex items-center gap-3">
           <GripVertical aria-hidden="true" className="size-5 shrink-0" />
           Seret pengalaman untuk mengatur urutan di beranda.
         </p>
       </div>
 
-      {/* Lebarnya nol selama form tertutup, supaya daftar penuh ke kanan. */}
+      {/* Kolom form, tersembunyi saat form tertutup. */}
       <div
         ref={formRef}
         className={cn(

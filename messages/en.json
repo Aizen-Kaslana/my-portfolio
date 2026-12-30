@@ -1,6 +1,7 @@
 {
   "Nav": {
     "label": "Main navigation",
+    "skip": "Skip to content",
     "menu": "Menu",
     "openMenu": "Open menu",
     "switchLanguage": "Switch to Indonesian",

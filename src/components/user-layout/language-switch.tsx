@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Link, usePathname } from "@/i18n/navigation";
 
-/** Pindah bahasa tanpa meninggalkan halaman yang sedang dibuka (FR-18). */
+/** Tombol untuk mengganti bahasa halaman. */
 export function LanguageSwitch() {
   const t = useTranslations("Nav");
   const pathname = usePathname();
@@ -18,14 +18,10 @@ export function LanguageSwitch() {
       variant="outline"
       className="border-border hover:border-primary px-3"
     >
-      <Link
-        href={pathname}
-        locale={nextLocale}
-        hrefLang={nextLocale}
-        aria-label={t("switchLanguage")}
-      >
+      <Link href={pathname} locale={nextLocale} hrefLang={nextLocale}>
         <Globe aria-hidden="true" className="size-5" />
         ID / EN
+        <span className="sr-only">{t("switchLanguage")}</span>
       </Link>
     </Button>
   );

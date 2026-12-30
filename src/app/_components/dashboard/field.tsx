@@ -12,7 +12,7 @@ type FieldProps = {
   children: ReactNode;
 };
 
-/** Label, isian, dan pesan galat. Isian yang galat memakai `aria-describedby={`${id}-error`}`. */
+/** Label, input, dan pesan galat untuk satu kolom form. */
 export function Field({
   id,
   label,

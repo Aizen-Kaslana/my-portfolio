@@ -18,10 +18,10 @@ type DeleteTarget = { group: SkillGroup; skill?: Skill };
 
 type SkillManagerProps = { initial: RouterOutputs["skill"]["list"] };
 
-/** Kelompok skill dan isinya. */
+/** Halaman pengelolaan grup dan keahlian. */
 export function SkillManager({ initial }: SkillManagerProps) {
   const { groups, ...actions } = useSkillActions(initial);
-  /** `"new"` berarti menambah grup. */
+  /** Status dialog: tertutup, tambah grup (`"new"`), atau ubah grup. */
   const [editingGroup, setEditingGroup] = useState<SkillGroup | "new" | null>(
     null,
   );

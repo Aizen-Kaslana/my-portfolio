@@ -19,6 +19,7 @@
     "preview": "next build && next start",
     "start": "next start",
     "test": "bun --no-env-file test",
+    "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -49,7 +50,9 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/eslintrc": "^3.3.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.0.15",
     "@types/bun": "^1.5.0",
     "@types/node": "^20.14.10",

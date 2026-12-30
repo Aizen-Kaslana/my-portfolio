@@ -21,7 +21,7 @@ type ConfirmDeleteDialogProps = {
   onConfirm: () => void;
 };
 
-/** Menghapus selalu meminta konfirmasi (FR-26). */
+/** Dialog konfirmasi sebelum menghapus data. */
 export function ConfirmDeleteDialog({
   open,
   onOpenChange,

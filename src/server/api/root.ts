@@ -5,7 +5,7 @@ import { projectRouter } from "@/server/api/routers/project";
 import { skillRouter } from "@/server/api/routers/skill";
 import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
 
-/** Router utama. Router baru di `routers/` didaftarkan di sini. */
+/** Router utama tRPC. */
 export const appRouter = createTRPCRouter({
   profile: profileRouter,
   project: projectRouter,
@@ -16,5 +16,5 @@ export const appRouter = createTRPCRouter({
 
 export type AppRouter = typeof appRouter;
 
-/** Memanggil tRPC langsung dari server. */
+/** Memanggil prosedur tRPC langsung dari server. */
 export const createCaller = createCallerFactory(appRouter);

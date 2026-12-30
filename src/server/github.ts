@@ -7,7 +7,7 @@ import { type GithubData } from "@/lib/types";
 
 const MAX_PAGES = 10;
 
-/** Pesannya aman ditampilkan ke admin. */
+/** Galat GitHub dengan pesan yang aman ditampilkan. */
 export class GithubError extends Error {}
 
 const query = /* GraphQL */ `
@@ -122,7 +122,7 @@ const fetchPage = async (username: string, after: string | null) => {
   return user;
 };
 
-/** Mengambil semua repo publik dan total kontribusi setahun terakhir (PRD 9.5). */
+/** Mengambil data repo dan kontribusi dari GitHub. */
 export const fetchGithubData = async (
   username: string,
 ): Promise<GithubData> => {

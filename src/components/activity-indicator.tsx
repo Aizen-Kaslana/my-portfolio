@@ -8,7 +8,7 @@ import { SavingDialog } from "@/components/saving-dialog";
 import { useLoadingFavicon } from "@/hooks/use-loading-favicon";
 import { finishNavigation, useActivity } from "@/lib/activity";
 
-/** Pesan pop up menurut nama prosedur tRPC. Urutan dan sakelar sudah berubah di layar, jadi tanpa pop up. */
+/** Pesan pop-up untuk setiap mutation tRPC. */
 const getLabel = (procedure: string) => {
   if (procedure.startsWith("reorder") || procedure === "setFeatured")
     return null;
@@ -22,7 +22,7 @@ const getProcedure = (mutationKey: readonly unknown[] | undefined) => {
   return Array.isArray(path) ? String(path.at(-1)) : "";
 };
 
-/** Satu tempat untuk semua tanda proses: garis di atas halaman, ikon tab, dan pop up. */
+/** Menampilkan indikator proses: garis, ikon tab, dan pop-up. */
 export function ActivityIndicator() {
   const router = useRouter();
   const pathname = usePathname();
@@ -36,7 +36,7 @@ export function ActivityIndicator() {
 
   useEffect(finishNavigation, [pathname]);
 
-  // Halaman yang tersimpan di browser dibuang setelah ada perubahan, supaya tidak menampilkan data lama.
+  // Menghapus cache halaman setelah data berubah.
   useEffect(() => {
     if (wasMutating.current && !isMutating) router.refresh();
     wasMutating.current = isMutating;

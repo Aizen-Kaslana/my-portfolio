@@ -34,7 +34,7 @@ describe("tombol card (FR-11)", () => {
       match[1]!.replace(/<[^>]+>/g, "").trim(),
     );
     expect(labels).toEqual(expected);
-    // Link keluar terbuka di tab baru (FR-12).
+    // Link eksternal dibuka di tab baru.
     expect(html.split('target="_blank"').length - 1).toBe(
       [repoUrl, demoUrl].filter(Boolean).length,
     );

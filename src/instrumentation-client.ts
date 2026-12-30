@@ -1,8 +1,8 @@
 import { startNavigation } from "@/lib/activity";
 import { listenToBack } from "@/lib/back-guard";
 
-// Dijalankan sebelum Next.js, supaya tombol Kembali bisa ditahan sebelum Next.js pindah halaman.
+// Dipasang sebelum Next.js agar tombol Kembali dapat ditahan.
 listenToBack();
 
-/** Kait resmi Next.js, dipanggil setiap kali mulai pindah halaman. */
+/** Dipanggil Next.js setiap kali navigasi dimulai. */
 export const onRouterTransitionStart = (url: string) => startNavigation(url);

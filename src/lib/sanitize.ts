@@ -1,9 +1,6 @@
 import sanitizeHtml from "sanitize-html";
 
-/**
- * Menyaring HTML dari editor sebelum disimpan (PRD bagian 10). Yang lolos hanya heading, paragraf,
- * list, tebal, miring, garis bawah, rata teks, dan link http, https, atau mailto.
- */
+/** Menyaring HTML dari editor sebelum disimpan. */
 export const sanitizeContent = (html: string) =>
   sanitizeHtml(html, {
     allowedTags: [
@@ -29,7 +26,7 @@ export const sanitizeContent = (html: string) =>
     },
   }).trim();
 
-/** Benar kalau HTML tidak berisi teks sama sekali. */
+/** Memeriksa apakah HTML tidak berisi teks. */
 export const isEmptyHtml = (html: string) =>
   sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} })
     .replaceAll("&nbsp;", " ")

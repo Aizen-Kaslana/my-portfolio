@@ -1,18 +1,15 @@
 import { mock } from "bun:test";
-import {
-  generateSQLiteDrizzleJson,
-  generateSQLiteMigration,
-} from "drizzle-kit/api";
 import { createHmac } from "node:crypto";
 
 import { createCaller } from "@/server/api/root";
 import { client, db } from "@/server/db";
 import * as schema from "@/server/db/schema";
+import { createTables } from "./create-tables";
 
 export const ADMIN = "admin@contoh.test";
 export const STRANGER = "orang@contoh.test";
 
-/** Membuat ulang semua tabel di database tes yang kosong. */
+/** Mengosongkan dan membuat ulang database tes. */
 export const resetDatabase = async () => {
   const { rows } = await client.execute(
     "select name from sqlite_master where type = 'table' and name not like 'sqlite_%'",
@@ -21,14 +18,10 @@ export const resetDatabase = async () => {
   for (const { name } of rows) {
     await client.execute(`drop table \`${String(name)}\``);
   }
-  const statements = await generateSQLiteMigration(
-    await generateSQLiteDrizzleJson({}),
-    await generateSQLiteDrizzleJson(schema),
-  );
-  for (const statement of statements) await client.execute(statement);
+  await createTables();
 };
 
-/** Header dengan cookie sesi yang sah untuk `email`. */
+/** Membuat header dengan sesi login. */
 export const signIn = async (email: string) => {
   const id = crypto.randomUUID();
   const token = crypto.randomUUID();
@@ -49,7 +42,7 @@ export const signIn = async (email: string) => {
 type Context = Exclude<Parameters<typeof createCaller>[0], () => unknown>;
 type Session = Awaited<ReturnType<Context["getSession"]>>;
 
-/** Pemanggil tRPC dengan sesi `email`, atau tanpa sesi. */
+/** Memanggil tRPC sebagai pengguna tertentu. */
 export const callAs = (email: string | null) =>
   createCaller({
     db,
@@ -68,7 +61,7 @@ export const mockFetch = (
   return fetchMock;
 };
 
-/** Isian project yang lengkap dan siap terbit. */
+/** Contoh data project yang valid. */
 export const projectData = {
   title: "Uji Coba",
   summaryId: "Ringkasan",

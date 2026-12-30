@@ -3,7 +3,7 @@ import { index, sqliteTable } from "drizzle-orm/sqlite-core";
 
 import { type GithubData } from "@/lib/types";
 
-// Better Auth core tables
+// Tabel Better Auth
 export const user = sqliteTable("user", (d) => ({
   id: d
     .text({ length: 255 })
@@ -109,11 +109,11 @@ export const verification = sqliteTable(
   (t) => [index("verification_identifier_idx").on(t.identifier)],
 );
 
-// Isi portofolio (PRD bagian 8). Kolom `En` boleh kosong, teks Indonesia menjadi cadangan.
+// Tabel isi portofolio
 const createId = () => crypto.randomUUID();
 const now = sql`(unixepoch())`;
 
-/** Tabel pengaturan selalu berisi satu baris, dengan id ini. */
+/** Id tetap untuk tabel yang hanya berisi satu baris. */
 export const SINGLE_ROW_ID = 1;
 
 export const profile = sqliteTable("profile", (d) => ({
@@ -147,7 +147,7 @@ export const project = sqliteTable(
     techStack: d.text({ mode: "json" }).$type<string[]>().notNull(),
     repoUrl: d.text(),
     demoUrl: d.text(),
-    // Bulan dalam format `YYYY-MM`.
+    // Format `YYYY-MM`.
     startDate: d.text(),
     endDate: d.text(),
     status: d
@@ -157,7 +157,7 @@ export const project = sqliteTable(
     isFeatured: d.integer({ mode: "boolean" }).notNull().default(false),
     sortOrder: d.integer().notNull(),
     createdAt: d.integer({ mode: "timestamp" }).notNull().default(now),
-    // Diisi oleh router, supaya mengubah urutan tidak dianggap mengubah isi.
+    // Diisi oleh router saat isi project berubah.
     updatedAt: d.integer({ mode: "timestamp" }).notNull().default(now),
   }),
   (t) => [index("project_status_order_idx").on(t.status, t.sortOrder)],
@@ -174,7 +174,7 @@ export const experience = sqliteTable(
     descriptionId: d.text(),
     descriptionEn: d.text(),
     startDate: d.text().notNull(),
-    // Kosong berarti masih berjalan.
+    // Kosong jika masih berjalan.
     endDate: d.text(),
     sortOrder: d.integer().notNull(),
     createdAt: d.integer({ mode: "timestamp" }).notNull().default(now),

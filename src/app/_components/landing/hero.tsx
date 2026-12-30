@@ -1,6 +1,6 @@
 import { ArrowRight, Download } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
+// import Image from "next/image";
 
 import { Button } from "@/components/ui/button";
 import { HeroWaves } from "@/components/waves";
@@ -17,7 +17,7 @@ export function Hero({ profile }: { profile: Profile }) {
     <section className="bg-surface-tint relative overflow-hidden">
       <HeroWaves className="absolute inset-x-0 bottom-0 h-32 md:h-56" />
       <div className="container-page relative flex flex-col gap-8 pt-10 pb-40 md:flex-row md:items-center md:justify-between md:pt-12 md:pb-44">
-        <div className="order-2 max-w-lg md:order-1">
+        <div className="order-2 w-full md:order-1">
           <p className="text-body text-primary before:bg-primary flex items-center gap-3 font-semibold before:h-0.5 before:w-9">
             {t("greeting")}
           </p>
@@ -27,7 +27,7 @@ export function Hero({ profile }: { profile: Profile }) {
           <p className="font-heading lg:text-title text-primary mt-2 text-2xl font-bold">
             {localize(locale, profile.headlineId, profile.headlineEn)}
           </p>
-          <p className="text-body text-muted-foreground mt-6">
+          <p className="text-body text-muted-foreground mt-6 text-justify hyphens-auto">
             {localize(locale, profile.summaryId, profile.summaryEn)}
           </p>
           <div className="mt-7 flex flex-wrap gap-4">
@@ -48,6 +48,7 @@ export function Hero({ profile }: { profile: Profile }) {
           </div>
         </div>
 
+        {/* Foto profil disembunyikan sementara. Aktifkan kembali beserta impor `Image` di atas.
         {profile.photoUrl && (
           <div className="border-surface relative order-1 size-48 shrink-0 overflow-hidden rounded-full border-8 md:order-2 md:size-72 lg:mr-6 lg:size-100">
             <Image
@@ -60,6 +61,7 @@ export function Hero({ profile }: { profile: Profile }) {
             />
           </div>
         )}
+        */}
       </div>
     </section>
   );

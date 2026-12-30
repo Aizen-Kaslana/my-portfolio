@@ -17,7 +17,7 @@ import { ProfileMenu, type SidebarUser } from "./profile-menu";
 
 type SidebarContentProps = { user: SidebarUser; onNavigate?: () => void };
 
-// Di antara `md` dan `lg` sidebar hanya berisi ikon, tulisannya tetap ada untuk pembaca layar.
+// Menyembunyikan label saat sidebar hanya menampilkan ikon.
 const labelClass = "md:sr-only lg:not-sr-only";
 
 export function SidebarContent({ user, onNavigate }: SidebarContentProps) {
@@ -26,7 +26,7 @@ export function SidebarContent({ user, onNavigate }: SidebarContentProps) {
   const signOut = async () => {
     const { error } = await trackTask("Keluar…", () => authClient.signOut());
     if (error) showError(new Error("Gagal keluar. Coba lagi."));
-    // Muat ulang penuh, supaya data dashboard di browser ikut dibersihkan.
+    // Memuat ulang halaman untuk membersihkan data dashboard.
     else window.location.assign("/login");
   };
 

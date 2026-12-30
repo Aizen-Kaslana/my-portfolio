@@ -9,7 +9,7 @@ export const isStorageConfigured = Boolean(
   GITHUB_ASSET_TOKEN && GITHUB_ASSET_OWNER && GITHUB_ASSET_REPO,
 );
 
-/** Menyimpan file ke repo aset, lalu mengembalikan alamat jsDelivr. */
+/** Mengunggah file ke repo aset dan mengembalikan URL-nya. */
 export const saveAsset = async (path: string, data: Buffer) => {
   const repo = `${GITHUB_ASSET_OWNER}/${GITHUB_ASSET_REPO}`;
   const response = await fetch(
@@ -33,6 +33,6 @@ export const saveAsset = async (path: string, data: Buffer) => {
   }
 
   const { commit } = (await response.json()) as { commit: { sha: string } };
-  // Dikunci ke commit, karena jsDelivr menyimpan isi branch sampai 12 jam.
+  // Memakai hash commit agar URL tidak terkena cache lama.
   return `${ASSET_CDN}${repo}@${commit.sha}/${path}`;
 };

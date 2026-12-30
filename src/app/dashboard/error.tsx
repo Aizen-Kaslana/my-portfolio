@@ -2,7 +2,7 @@
 
 import { ErrorState } from "@/components/error-state";
 
-/** Menu tetap tampil kalau satu halaman dashboard gagal dimuat. */
+/** Tampilan galat untuk halaman dashboard. */
 export default function DashboardError() {
   return (
     <ErrorState

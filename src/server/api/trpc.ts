@@ -1,11 +1,4 @@
-/**
- * YOU PROBABLY DON'T NEED TO EDIT THIS FILE, UNLESS:
- * 1. You want to modify request context (see Part 1).
- * 2. You want to create a new middleware or type of procedure (see Part 3).
- *
- * TL;DR - This is where all the tRPC server stuff is created and plugged in. The pieces you will
- * need to use are documented accordingly near the end.
- */
+/** Konfigurasi utama tRPC: context, middleware, dan prosedur. */
 
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
@@ -16,32 +9,15 @@ import { isAdminEmail } from "@/server/better-auth/admin";
 import { clearContentCache } from "@/server/cache";
 import { db } from "@/server/db";
 
-/**
- * 1. CONTEXT
- *
- * This section defines the "contexts" that are available in the backend API.
- *
- * These allow you to access things when processing a request, like the database, the session, etc.
- *
- * This helper generates the "internals" for a tRPC context. The API handler and RSC clients each
- * wrap this and provides the required context.
- *
- * @see https://trpc.io/docs/server/context
- */
+/** Membuat context untuk setiap permintaan. */
 export const createTRPCContext = ({ headers }: { headers: Headers }) => ({
   db,
   headers,
-  /** Baru dibaca saat dibutuhkan, jadi data publik tidak menunggu pemeriksaan sesi. */
+  /** Membaca sesi hanya saat dibutuhkan. */
   getSession: () => auth.api.getSession({ headers }),
 });
 
-/**
- * 2. INITIALIZATION
- *
- * This is where the tRPC API is initialized, connecting the context and transformer. We also parse
- * ZodErrors so that you get typesafety on the frontend if your procedure fails due to validation
- * errors on the backend.
- */
+/** Inisialisasi tRPC beserta format galatnya. */
 const t = initTRPC.context<typeof createTRPCContext>().create({
   transformer: superjson,
   errorFormatter({ shape, error }) {
@@ -54,7 +30,7 @@ const t = initTRPC.context<typeof createTRPCContext>().create({
         data: { ...shape.data, zodError: cause.flatten() },
       };
     }
-    // Galat tak terduga bisa memuat isi query, jadi rinciannya hanya dicatat di server.
+    // Menyembunyikan rincian galat server dari browser.
     const message =
       error.code === "INTERNAL_SERVER_ERROR"
         ? "Terjadi kesalahan di server. Coba lagi."
@@ -63,31 +39,16 @@ const t = initTRPC.context<typeof createTRPCContext>().create({
   },
 });
 
-/**
- * Create a server-side caller.
- *
- * @see https://trpc.io/docs/server/server-side-calls
- */
+/** Membuat pemanggil tRPC untuk server. */
 export const createCallerFactory = t.createCallerFactory;
 
-/**
- * 3. ROUTER & PROCEDURE (THE IMPORTANT BIT)
- *
- * These are the pieces you use to build your tRPC API. You should import these a lot in the
- * "/src/server/api/routers" directory.
- */
-
-/**
- * This is how you create new routers and sub-routers in your tRPC API.
- *
- * @see https://trpc.io/docs/router
- */
+/** Membuat router tRPC. */
 export const createTRPCRouter = t.router;
 
-/** Prosedur publik. Dipakai untuk membaca isi yang memang boleh dilihat siapa saja. */
+/** Prosedur yang dapat diakses tanpa login. */
 export const publicProcedure = t.procedure;
 
-/** Memeriksa sesi dan email admin pada setiap permintaan (PRD bagian 10). */
+/** Prosedur khusus admin, diperiksa pada setiap permintaan. */
 export const adminProcedure = t.procedure.use(async ({ ctx, next }) => {
   const user = (await ctx.getSession())?.user;
   if (!user) {
@@ -105,7 +66,7 @@ export const adminProcedure = t.procedure.use(async ({ ctx, next }) => {
   return next();
 });
 
-/** Untuk semua prosedur tulis: setelah berhasil, cache halaman publik dibersihkan. */
+/** Prosedur tulis yang membersihkan cache setelah berhasil. */
 export const adminMutation = adminProcedure.use(async ({ next }) => {
   const result = await next();
   if (result.ok) clearContentCache();

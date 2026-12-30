@@ -6,11 +6,11 @@ type WaveLayerProps = {
   className: string;
   height: number;
   startY: number;
-  /** Koordinat relatif yang berakhir di tinggi awalnya, jadi bisa disambung berulang tanpa patah. */
+  /** Pola gelombang yang dapat disambung berulang. */
   curve: string;
 };
 
-/** Lebarnya dua kali layar, berisi gelombang yang sama dua kali, lalu digeser setengahnya. */
+/** Satu lapis gelombang yang bergerak. */
 function WaveLayer({ className, height, startY, curve }: WaveLayerProps) {
   return (
     <svg
@@ -26,7 +26,7 @@ function WaveLayer({ className, height, startY, curve }: WaveLayerProps) {
   );
 }
 
-/** Tiga lapis gelombang di bagian bawah hero. Lapis depan berjalan lebih cepat. */
+/** Gelombang di bagian bawah hero. */
 export function HeroWaves({ className }: WaveProps) {
   return (
     <div aria-hidden="true" className={cn("overflow-hidden", className)}>
@@ -52,7 +52,7 @@ export function HeroWaves({ className }: WaveProps) {
   );
 }
 
-/** Satu lapis gelombang di bawah footer. */
+/** Gelombang di bawah footer. */
 export function FooterWave({ className }: WaveProps) {
   return (
     <div

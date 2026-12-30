@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 
 type SortableListProps = {
   ids: string[];
-  /** `grid` untuk isi yang tersusun ke samping lalu turun baris. */
+  /** Arah susunan item di dalam daftar. */
   layout?: "vertical" | "grid";
   onReorder: (ids: string[]) => void;
   children: ReactNode;
@@ -37,7 +37,7 @@ const instructions = {
     "Tekan spasi untuk mengambil, tombol panah untuk memindahkan, spasi lagi untuk meletakkan, atau Escape untuk batal.",
 };
 
-/** Daftar yang urutannya bisa diatur dengan mouse, sentuhan, atau keyboard (FR-25). */
+/** Daftar yang urutannya dapat diubah dengan drag and drop. */
 export function SortableList({
   ids,
   layout = "vertical",
@@ -93,7 +93,7 @@ export function SortableList({
   );
 }
 
-/** `rowProps` dipasang di elemen yang bergerak, `handleProps` di `DragHandle`. */
+/** Menyediakan props untuk item dan tombol geser. */
 export const useSortableItem = (id: string) => {
   const {
     attributes,

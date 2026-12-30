@@ -3,10 +3,10 @@ import { defineRouting } from "next-intl/routing";
 export const routing = defineRouting({
   locales: ["id", "en"],
   defaultLocale: "id",
-  // Indonesia tanpa awalan URL, Inggris di /en.
+  // Bahasa Indonesia tanpa awalan URL, bahasa Inggris di `/en`.
   localePrefix: "as-needed",
-  // `/` selalu berbahasa Indonesia, apa pun bahasa browser pengunjung.
+  // Bahasa tidak ditentukan dari pengaturan browser.
   localeDetection: false,
-  // Pilihan bahasa sudah ada di URL, jadi cookie tidak diperlukan.
+  // Bahasa disimpan di URL, bukan di cookie.
   localeCookie: false,
 });

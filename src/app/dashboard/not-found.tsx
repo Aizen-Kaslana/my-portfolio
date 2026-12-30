@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 export default function DashboardNotFound() {
   return (
     <EmptyState
+      titleAs="h1"
       title="Data tidak ditemukan"
       description="Mungkin sudah dihapus atau alamatnya salah."
       action={

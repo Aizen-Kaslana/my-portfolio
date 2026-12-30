@@ -5,6 +5,7 @@ import { setRequestLocale } from "next-intl/server";
 
 import { ProjectDetail } from "@/app/_components/projects/project-detail";
 import { localize } from "@/lib/format";
+import { pageMetadata } from "@/lib/seo";
 import { publicApi } from "@/trpc/public";
 
 type ProjectPageProps = { params: Promise<{ locale: Locale; slug: string }> };
@@ -18,11 +19,13 @@ export async function generateMetadata({
   const project = await publicApi.projectBySlug(slug);
   if (!project) return {};
 
-  return {
+  return pageMetadata({
+    locale,
+    path: `/projects/${slug}`,
     title: project.title,
     description: localize(locale, project.summaryId, project.summaryEn),
-    ...(project.coverUrl && { openGraph: { images: [project.coverUrl] } }),
-  };
+    image: project.coverUrl,
+  });
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {

@@ -37,7 +37,9 @@ export function ExperienceSection({ items }: { items: Experience[] }) {
                   {item.organization}
                 </p>
                 {description && (
-                  <p className="text-muted-foreground mt-1">{description}</p>
+                  <p className="text-muted-foreground mt-1 text-justify hyphens-auto">
+                    {description}
+                  </p>
                 )}
               </div>
             </li>

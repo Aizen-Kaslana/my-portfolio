@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { formatDate, formatTime } from "@/lib/format";
 
 type SyncPanelProps = {
-  /** `null` berarti belum pernah berhasil diambil. */
+  /** Waktu sinkronisasi terakhir yang berhasil. */
   fetchedAt: Date | null;
   isRefreshing: boolean;
-  /** Alasan pengambilan terakhir gagal, `null` kalau tidak ada masalah. */
+  /** Penyebab kegagalan sinkronisasi terakhir. */
   problem: string | null;
   onRefresh: () => void;
 };

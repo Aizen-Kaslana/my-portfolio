@@ -26,12 +26,12 @@ const months = (() => {
 
 type MonthSelectProps = {
   id: string;
-  /** String kosong berarti belum dipilih. */
+  /** Format `YYYY-MM`, atau kosong jika belum dipilih. */
   value: string;
   onChange: (value: string) => void;
-  /** Tambahkan pilihan Sekarang, untuk yang masih berjalan. */
+  /** Menampilkan pilihan "Sekarang". */
   allowOngoing?: boolean;
-  /** Tambahkan pilihan untuk mengosongkan bulan. */
+  /** Menampilkan pilihan untuk mengosongkan bulan. */
   allowEmpty?: boolean;
 };
 
@@ -63,7 +63,7 @@ export function MonthSelect({
   );
 }
 
-/** Nilai awal untuk isian Selesai: kosong di database berarti masih berjalan. */
+/** Mengubah bulan selesai dari database menjadi nilai input. */
 export const toEndValue = (start: string | null, end: string | null) =>
   end ?? (start ? ONGOING : "");
 

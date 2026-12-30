@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** Hiasan samar. Gambarnya membesar mengikuti kotaknya, dengan badan planet tepat di tengah. */
+/** Hiasan planet di latar belakang landing. */
 export function PlanetDecoration({ className }: { className?: string }) {
   return (
     <svg

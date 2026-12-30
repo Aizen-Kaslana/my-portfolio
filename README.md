@@ -1,29 +1,43 @@
-# Create T3 App
+# Portofolio Zaky Rizzan Zain
 
-This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
+Website portofolio dua bahasa (Indonesia dan Inggris). Semua isinya dikelola dari dashboard, tanpa mengubah kode.
 
-## What's next? How do I make an app with this?
+## Fitur
 
-We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.
+- Halaman publik: profil, data GitHub, project, pengalaman, keahlian, kontak, dan unduh CV
+- Dashboard admin dengan login Google, hanya untuk email yang terdaftar
+- Unggah gambar dan CV ke repo GitHub khusus aset
 
-If you are not familiar with the different technologies used in this project, please refer to the respective docs. If you still are in the wind, please join our [Discord](https://t3.gg/discord) and ask for help.
+## Teknologi
 
-- [Next.js](https://nextjs.org)
-- [NextAuth.js](https://next-auth.js.org)
-- [Prisma](https://prisma.io)
-- [Drizzle](https://orm.drizzle.team)
-- [Tailwind CSS](https://tailwindcss.com)
-- [tRPC](https://trpc.io)
+Next.js, TypeScript, tRPC, Drizzle ORM, Turso, Better Auth, Tailwind CSS, shadcn/ui, dan next-intl.
 
-## Learn More
+## Menjalankan di komputer sendiri
 
-To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:
+Butuh [Bun](https://bun.sh).
 
-- [Documentation](https://create.t3.gg/)
-- [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available) — Check out these awesome tutorials
+1. Pasang paket: `bun install`
+2. Salin `.env.example` menjadi `.env`, lalu isi nilainya
+3. Buat tabel dan isi awal: `bun run db:push`, lalu `bun run db:seed`
+4. Jalankan: `bun run dev`, lalu buka <http://localhost:3000>
 
-You can check out the [create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) — your feedback and contributions are welcome!
+## Pemeriksaan
 
-## How do I deploy this?
+| Perintah | Fungsi |
+| --- | --- |
+| `bun run lint` | Memeriksa kerapihan kode |
+| `bun run typecheck` | Memeriksa tipe TypeScript |
+| `bun run test` | Tes aturan, keamanan, dan API |
+| `bun run test:e2e` | Tes tampilan lewat Google Chrome |
 
-Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+Semua tes memakai database sementara dan tidak menyentuh data asli. Pemeriksaan yang sama berjalan di GitHub Actions pada setiap push.
+
+## Struktur folder
+
+| Folder | Isi |
+| --- | --- |
+| `src/app` | Halaman, API, dan komponen per fitur |
+| `src/components` | Komponen yang dipakai di banyak tempat |
+| `src/server` | Database, login, dan API |
+| `messages` | Teks tombol dan label dua bahasa |
+| `tests`, `e2e` | Tes otomatis |

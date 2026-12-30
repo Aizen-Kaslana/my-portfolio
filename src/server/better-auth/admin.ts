@@ -9,6 +9,6 @@ const adminEmails = new Set(
     .filter(Boolean),
 );
 
-/** Daftar kosong berarti tidak ada yang boleh masuk. */
+/** Memeriksa apakah email terdaftar sebagai admin. */
 export const isAdminEmail = (email: string) =>
   adminEmails.has(email.trim().toLowerCase());

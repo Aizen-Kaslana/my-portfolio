@@ -6,9 +6,9 @@ import SuperJSON from "superjson";
 const CONTENT_TAG = "content";
 const ONE_HOUR = 60 * 60;
 
-/** Menyimpan hasil baca halaman publik sampai isi berubah, paling lama satu jam. */
+/** Menyimpan data halaman publik di cache selama satu jam. */
 export const cacheContent = async <T>(key: string, load: () => Promise<T>) => {
-  // Cache Next.js hanya menyimpan JSON, jadi tanggal dijaga dengan SuperJSON.
+  // Memakai SuperJSON agar tipe tanggal tetap terjaga.
   const read = unstable_cache(
     async () => SuperJSON.stringify(await load()),
     [CONTENT_TAG, key],
@@ -17,5 +17,5 @@ export const cacheContent = async <T>(key: string, load: () => Promise<T>) => {
   return SuperJSON.parse<T>(await read());
 };
 
-/** Dipanggil setelah setiap perubahan, supaya langsung terlihat di halaman publik (FR-27). */
+/** Membersihkan cache setelah data berubah. */
 export const clearContentCache = () => revalidateTag(CONTENT_TAG);

@@ -22,7 +22,7 @@ import {
   type ProjectRowsProps,
 } from "./project-row-actions";
 
-/** Tampilan mulai `md`. Di bawahnya memakai `ProjectListMobile`. */
+/** Tabel project untuk layar sedang dan besar. */
 export function ProjectTable({
   projects,
   featuredCount,

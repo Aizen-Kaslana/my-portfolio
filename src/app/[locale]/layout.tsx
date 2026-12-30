@@ -7,7 +7,6 @@ import { env } from "@/env";
 import { routing } from "@/i18n/routing";
 import { RootDocument } from "@/layouts/root-document";
 import { UserLayout } from "@/layouts/user-layout";
-import { localize } from "@/lib/format";
 import { publicApi } from "@/trpc/public";
 
 type LocaleLayoutProps = Readonly<{
@@ -15,7 +14,7 @@ type LocaleLayoutProps = Readonly<{
   params: Promise<{ locale: string }>;
 }>;
 
-/** Halaman dibuat saat pertama dibuka lalu disimpan, jadi build tidak membutuhkan database. */
+/** Halaman dibuat saat pertama diakses, bukan saat build. */
 export const generateStaticParams = () => [];
 
 export async function generateMetadata({
@@ -24,12 +23,11 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
 
-  const { name, summaryId, summaryEn } = await publicApi.profile();
+  const { name } = await publicApi.profile();
 
   return {
     metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),
     title: { default: name, template: `%s | ${name}` },
-    description: localize(locale, summaryId, summaryEn),
   };
 }
 

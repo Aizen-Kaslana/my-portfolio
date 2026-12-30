@@ -9,7 +9,7 @@ type ProjectCoverProps = {
   className?: string;
 };
 
-/** Sampul project. Kotak polos kalau gambarnya belum diunggah. */
+/** Gambar sampul project. */
 export function ProjectCover({
   src,
   sizes,

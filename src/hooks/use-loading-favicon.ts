@@ -3,7 +3,7 @@ import { useEffect } from "react";
 const FRAMES = 12;
 const FRAME_DURATION = 80;
 
-/** Warna diambil dari token, karena gambar di tab tidak bisa membaca CSS halaman. */
+/** Membuat ikon loading dengan warna dari token CSS. */
 const createFrames = () => {
   const styles = getComputedStyle(document.documentElement);
   const track = styles.getPropertyValue("--mist-3").trim();
@@ -15,13 +15,13 @@ const createFrames = () => {
   });
 };
 
-/** Mengganti ikon di tab browser dengan lingkaran berputar selama `isActive`. */
+/** Menampilkan ikon loading di tab browser selama `isActive`. */
 export const useLoadingFavicon = (isActive: boolean) => {
   useEffect(() => {
     if (!isActive) return;
     const frames = createFrames();
     const originals = new Map<HTMLLinkElement, string>();
-    // Next.js melepas ikon sebentar saat pindah halaman, jadi ikon sendiri disiapkan.
+    // Memakai ikon terpisah karena Next.js mengganti ikon saat navigasi.
     const spare = document.createElement("link");
     spare.rel = "icon";
     let frame = 0;

@@ -7,7 +7,7 @@ import {
 const TOP_LANGUAGES = 5;
 const RECENT_REPOS = 4;
 
-/** Persen bulat yang jumlahnya selalu 100 (metode sisa terbesar). */
+/** Menghitung persentase bulat dengan total 100. */
 const toPercents = (sizes: number[]) => {
   const total = sizes.reduce((sum, size) => sum + size, 0);
   const exact = sizes.map((size) => (size / total) * 100);
@@ -43,7 +43,7 @@ const getLanguages = (repos: GithubData["repos"]) => {
     .filter(({ percent }) => percent > 0);
 };
 
-/** Ringkasan untuk landing, setelah fork dan repo yang dikecualikan disaring (FR-05 sampai FR-09). */
+/** Menyusun ringkasan GitHub untuk landing. */
 export const summarizeGithub = (
   data: GithubData,
   settings: GithubSettings,

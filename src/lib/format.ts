@@ -3,7 +3,7 @@ import { type Language } from "./types";
 const intlLocale = { id: "id-ID", en: "en-GB" } as const;
 const timeZone = "Asia/Jakarta";
 
-/** Teks Inggris yang kosong memakai teks Indonesia (FR-20). */
+/** Memilih teks sesuai bahasa, dengan teks Indonesia sebagai cadangan. */
 export const localize = <T extends string | null>(
   language: Language,
   id: T,
@@ -26,7 +26,7 @@ export const formatTime = (date: Date) =>
     hour: "2-digit",
     minute: "2-digit",
     timeZone,
-  }).format(date)} WIB`;
+  }).format(date)}\u00a0WIB`;
 
 const monthName = (month: string, language: Language) =>
   new Intl.DateTimeFormat(intlLocale[language], {
@@ -34,13 +34,13 @@ const monthName = (month: string, language: Language) =>
     timeZone: "UTC",
   }).format(new Date(`${month}-01T00:00:00Z`));
 
-/** `2026-07` menjadi `Jul 2026`. */
+/** Memformat bulan, contoh: `Jul 2026`. */
 export const formatMonth = (month: string, language: Language = "id") =>
   `${monthName(month, language)} ${month.slice(0, 4)}`;
 
 const ongoing = { id: "Sekarang", en: "Present" } as const;
 
-/** `Jul – Agu 2026`, `Nov 2025 – Jan 2026`, atau `Jul 2026 – Sekarang`. */
+/** Memformat periode, contoh: `Jul – Agu 2026`. */
 export const formatPeriod = (
   start: string,
   end: string | null,
@@ -55,7 +55,7 @@ export const formatPeriod = (
   return `${from} – ${formatMonth(end, language)}`;
 };
 
-/** `2024 – Sekarang` atau `2025`. */
+/** Memformat rentang tahun, contoh: `2024 – Sekarang`. */
 export const formatYears = (
   start: string,
   end: string | null,

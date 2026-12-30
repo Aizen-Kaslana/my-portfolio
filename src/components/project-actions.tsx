@@ -7,11 +7,11 @@ import { Button } from "@/components/ui/button";
 type ProjectActionsProps = {
   repoUrl: string | null;
   demoUrl: string | null;
-  /** Dipakai kalau repo dan demo sama-sama kosong. */
+  /** Tampilan pengganti jika tidak ada link. */
   fallback?: ReactNode;
 };
 
-/** Tombol GitHub dan Demo sesuai tabel variasi tombol (FR-11). */
+/** Tombol GitHub dan Demo untuk project. */
 export function ProjectActions({
   repoUrl,
   demoUrl,
