@@ -14,10 +14,12 @@ const upload = async (
   kind: string,
   data: Buffer,
   name = "a.jpg",
+  project = "",
 ) => {
   const body = new FormData();
   body.set("kind", kind);
   body.set("file", new File([new Uint8Array(data)], name));
+  body.set("project", project);
   const response = await POST(
     new NextRequest("http://localhost:3000/api/upload", {
       method: "POST",
@@ -43,7 +45,7 @@ test("hanya admin yang bisa mengunggah", async () => {
 test("jenis file dibaca dari isinya", async () => {
   const svg = Buffer.from("<svg onload=alert(1)>");
   expect((await upload(admin, "photo", svg, "a.jpg")).status).toBe(415);
-  expect((await upload(admin, "cover", pdf, "a.jpg")).status).toBe(415);
+  expect((await upload(admin, "cover", pdf, "a.jpg", "A")).status).toBe(415);
   expect((await upload(admin, "cv", jpg, "a.pdf")).status).toBe(415);
 });
 
@@ -72,4 +74,39 @@ test("file yang sah disimpan ke repo aset dengan nama aman", async () => {
   expect(fetchMock.mock.calls[0]?.[0]).toStartWith(
     "https://api.github.com/repos/pemilik/aset/contents/cv/",
   );
+});
+
+test("gambar dipisah per folder dengan nama berawalan tanggal", async () => {
+  const sha = "a".repeat(40);
+  mockFetch(() => Response.json({ commit: { sha } }));
+
+  const photo = await upload(admin, "photo", jpg);
+  expect(photo.url).toMatch(
+    /@a{40}\/profile\/\d{4}-\d\d-\d\d-[0-9a-f]{8}\.jpg$/,
+  );
+  expect(isAssetUrl(photo.url!)).toBe(true);
+
+  const cover = await upload(admin, "cover", jpg, "a.jpg", "Zenith Café 2");
+  expect(cover.url).toMatch(
+    /@a{40}\/project\/zenith-cafe-2\/\d{4}-\d\d-\d\d-[0-9a-f]{8}\.jpg$/,
+  );
+  expect(isAssetUrl(cover.url!)).toBe(true);
+});
+
+test("nama project tidak bisa keluar dari foldernya", async () => {
+  const sha = "a".repeat(40);
+  mockFetch(() => Response.json({ commit: { sha } }));
+  const { url } = await upload(admin, "cover", jpg, "a.jpg", "../../src/app");
+  expect(url).toMatch(/@a{40}\/project\/src-app\/[\w-]+\.jpg$/);
+});
+
+test("sampul tanpa judul project ditolak", async () => {
+  expect((await upload(admin, "cover", jpg, "a.jpg", "  ")).status).toBe(400);
+});
+
+test("alamat file lama tetap dikenali", () => {
+  const base = `https://cdn.jsdelivr.net/gh/a/b@${"a".repeat(40)}`;
+  for (const path of ["covers/x.jpg", "profile/x.jpg", "cv/x/CV.pdf"])
+    expect(isAssetUrl(`${base}/${path}`)).toBe(true);
+  expect(isAssetUrl(`${base}/src/x.jpg`)).toBe(false);
 });

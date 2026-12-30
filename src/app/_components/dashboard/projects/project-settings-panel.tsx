@@ -21,7 +21,16 @@ import { type ProjectPanelProps } from "./project-form-values";
 import { TechStackInput } from "./tech-stack-input";
 import { UrlField } from "./url-field";
 
-export function ProjectSettingsPanel({ values, onChange }: ProjectPanelProps) {
+type ProjectSettingsPanelProps = ProjectPanelProps & {
+  /** Slug project yang sudah terbit. */
+  slug?: string;
+};
+
+export function ProjectSettingsPanel({
+  values,
+  onChange,
+  slug,
+}: ProjectSettingsPanelProps) {
   const { coverUrl, repoUrl, demoUrl } = values;
 
   return (
@@ -37,6 +46,7 @@ export function ProjectSettingsPanel({ values, onChange }: ProjectPanelProps) {
           <UploadButton
             kind="cover"
             label="Pilih gambar sampul"
+            projectName={slug ?? values.title}
             variant="link"
             onUploaded={(url) => onChange({ coverUrl: url })}
           >

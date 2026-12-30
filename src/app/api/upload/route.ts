@@ -1,7 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import { MAX_UPLOAD_BYTES, uploadKinds, type UploadKind } from "@/lib/assets";
+import { formatFileDate } from "@/lib/format";
 import { isStorageConfigured, saveAsset } from "@/lib/github-storage";
+import { LIMITS } from "@/lib/limits";
+import { toSlug } from "@/lib/project-rules";
 import { auth } from "@/server/better-auth";
 import { isAdminEmail } from "@/server/better-auth/admin";
 
@@ -25,10 +28,14 @@ const detectExtension = (data: Buffer) => {
   return null;
 };
 
-const toPath = (kind: UploadKind, extension: string, name: string) => {
+type FileInfo = { extension: string; name: string; project: string };
+
+/** Menentukan lokasi file di repo aset, contoh: `project/zenith/2026-12-30-1a2b3c4d.jpg`. */
+const toPath = (kind: UploadKind, { extension, name, project }: FileInfo) => {
   const { folder } = uploadKinds[kind];
-  const id = crypto.randomUUID();
-  if (kind !== "cv") return `${folder}/${id}.${extension}`;
+  const id = `${formatFileDate(new Date())}-${crypto.randomUUID().slice(0, 8)}`;
+  if (kind === "cover") return `${folder}/${project}/${id}.${extension}`;
+  if (kind === "photo") return `${folder}/${id}.${extension}`;
   // Mempertahankan nama asli file CV.
   const safeName = name
     .replace(/\.pdf$/i, "")
@@ -51,10 +58,14 @@ export async function POST(request: NextRequest) {
   const form = await request.formData().catch(() => null);
   const kind = form?.get("kind");
   const file = form?.get("file");
+  const project = form?.get("project");
   if (typeof kind !== "string" || !Object.hasOwn(uploadKinds, kind))
     return fail("Jenis unggahan tidak dikenal.", 400);
   if (!(file instanceof File)) return fail("File belum dipilih.", 400);
   if (file.size > MAX_UPLOAD_BYTES) return fail(tooLarge, 413);
+  const projectName = typeof project === "string" ? project.trim() : "";
+  if (kind === "cover" && !projectName)
+    return fail("Isi judul project dulu sebelum mengunggah sampul.", 400);
 
   const data = Buffer.from(await file.arrayBuffer());
   const extension = detectExtension(data);
@@ -70,7 +81,11 @@ export async function POST(request: NextRequest) {
     return fail("Repo aset belum diatur. Isi GITHUB_ASSET_* di .env.", 503);
 
   try {
-    const path = toPath(kind as UploadKind, extension!, file.name);
+    const path = toPath(kind as UploadKind, {
+      extension: extension!,
+      name: file.name,
+      project: toSlug(projectName.slice(0, LIMITS.title)),
+    });
     return NextResponse.json({ url: await saveAsset(path, data) });
   } catch (error) {
     console.error(

@@ -21,6 +21,15 @@ export const formatDate = (date: Date, language: Language = "id") =>
     timeZone,
   }).format(date);
 
+/** Memformat tanggal untuk nama file, contoh: `2026-12-30`. */
+export const formatFileDate = (date: Date) =>
+  new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone,
+  }).format(date);
+
 export const formatTime = (date: Date) =>
   `${new Intl.DateTimeFormat("id-ID", {
     hour: "2-digit",

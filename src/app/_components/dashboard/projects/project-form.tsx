@@ -73,7 +73,11 @@ export function ProjectForm({ project }: { project?: Project }) {
     <form onSubmit={submit} noValidate>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,687fr)_minmax(0,407fr)]">
         <ProjectContentPanel values={values} onChange={change} />
-        <ProjectSettingsPanel values={values} onChange={change} />
+        <ProjectSettingsPanel
+          values={values}
+          onChange={change}
+          slug={isPublished ? project.slug : undefined}
+        />
       </div>
       <div className="mt-7 flex justify-end gap-3 border-t pt-4">
         <Button
