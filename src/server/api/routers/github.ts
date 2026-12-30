@@ -17,6 +17,11 @@ import { fetchGithubData, GithubError } from "@/server/github";
 type Database = typeof database;
 
 const ONE_HOUR = 60 * 60 * 1000;
+const RETRY_DELAY = 60 * 1000;
+
+/** Kegagalan terakhir. Selama semenit GitHub tidak dihubungi lagi, supaya pengunjung tidak menghabiskan kuotanya. */
+let lastFailure: { username: string; at: number; problem: string } | null =
+  null;
 
 const emptySettings: GithubSettings = {
   username: "",
@@ -35,6 +40,7 @@ const refreshCache = async (db: Database, username: string) => {
     .insert(githubCache)
     .values({ id: SINGLE_ROW_ID, ...values })
     .onConflictDoUpdate({ target: githubCache.id, set: values });
+  lastFailure = null;
   return values;
 };
 
@@ -54,6 +60,11 @@ const readCache = async (db: Database) => {
     cached?.payload.username === username &&
     Date.now() - cached.fetchedAt.getTime() < ONE_HOUR;
   if (isFresh || !username) return { settings, cache: cached, problem: null };
+  if (
+    lastFailure?.username === username &&
+    Date.now() - lastFailure.at < RETRY_DELAY
+  )
+    return { settings, cache: cached, problem: lastFailure.problem };
   try {
     return {
       settings,
@@ -62,6 +73,7 @@ const readCache = async (db: Database) => {
     };
   } catch (error) {
     const problem = getMessage(error);
+    lastFailure = { username, at: Date.now(), problem };
     console.error("Data GitHub gagal diperbarui:", problem);
     return { settings, cache: cached, problem };
   }

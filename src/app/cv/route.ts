@@ -14,8 +14,11 @@ export async function GET(request: NextRequest) {
     return new Response("CV belum diunggah.", { status: 404 });
   }
 
-  const file = await fetch(url, { cache: "no-store" });
-  if (!file.ok) return new Response("CV gagal diambil.", { status: 502 });
+  const file = await fetch(url, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(15_000),
+  }).catch(() => null);
+  if (!file?.ok) return new Response("CV gagal diambil.", { status: 502 });
   return new Response(file.body, {
     headers: {
       "Content-Type": "application/pdf",

@@ -59,6 +59,8 @@ export function TechStackInput({ names, onChange }: TechStackInputProps) {
           placeholder="Tambah teknologi"
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={handleKeyDown}
+          // Teks yang belum ditambahkan tidak hilang saat langsung menekan Simpan.
+          onBlur={add}
         />
         <Button
           type="button"

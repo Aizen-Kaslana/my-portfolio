@@ -7,6 +7,7 @@ import { type inferRouterInputs, type inferRouterOutputs } from "@trpc/server";
 import { useState } from "react";
 import SuperJSON from "superjson";
 
+import { MAX_BATCH_SIZE } from "@/lib/limits";
 import { type AppRouter } from "@/server/api/root";
 import { createQueryClient } from "./query-client";
 
@@ -60,6 +61,7 @@ export function TRPCReactProvider(props: { children: React.ReactNode }) {
         // Bukan versi stream, supaya cache halaman publik sudah dibersihkan sebelum jawaban dikirim.
         httpBatchLink({
           transformer: SuperJSON,
+          maxItems: MAX_BATCH_SIZE,
           url: getBaseUrl() + "/api/trpc",
           headers: () => {
             const headers = new Headers();

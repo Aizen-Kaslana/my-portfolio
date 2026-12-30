@@ -1,3 +1,6 @@
+/** Panggilan API terbanyak dalam satu permintaan, supaya tidak bisa dipakai membanjiri database. */
+export const MAX_BATCH_SIZE = 10;
+
 /** Batas jumlah karakter, dipakai pemeriksaan di server dan penghitung di form. */
 export const LIMITS = {
   title: 100,

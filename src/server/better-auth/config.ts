@@ -28,7 +28,8 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (user) => {
-          if (!isAdminEmail(user.email)) {
+          // Email yang belum dibuktikan Google sebagai milik akunnya ikut ditolak.
+          if (!user.emailVerified || !isAdminEmail(user.email)) {
             throw new APIError("FORBIDDEN", {
               // Menjadi `?error=not_admin` di halaman login.
               code: "not_admin",

@@ -1,7 +1,7 @@
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { type NextRequest } from "next/server";
 
-import { env } from "@/env";
+import { MAX_BATCH_SIZE } from "@/lib/limits";
 import { appRouter } from "@/server/api/root";
 import { createTRPCContext } from "@/server/api/trpc";
 
@@ -21,14 +21,12 @@ const handler = (req: NextRequest) =>
     req,
     router: appRouter,
     createContext: () => createContext(req),
-    onError:
-      env.NODE_ENV === "development"
-        ? ({ path, error }) => {
-            console.error(
-              `❌ tRPC failed on ${path ?? "<no-path>"}: ${error.message}`,
-            );
-          }
-        : undefined,
+    maxBatchSize: MAX_BATCH_SIZE,
+    // Yang dikirim ke browser hanya pesan umum, jadi penyebab aslinya dicatat di log server.
+    onError: ({ path, error }) => {
+      if (error.code !== "INTERNAL_SERVER_ERROR") return;
+      console.error(`tRPC gagal di ${path ?? "<tanpa path>"}:`, error.message);
+    },
   });
 
 export { handler as GET, handler as POST };

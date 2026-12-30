@@ -40,6 +40,14 @@ const periodError = {
   message: "Bulan Selesai tidak boleh sebelum bulan Mulai.",
   path: ["endDate"],
 };
+const hasStart = (value: {
+  startDate: string | null;
+  endDate: string | null;
+}) => !value.endDate || !!value.startDate;
+const startError = {
+  message: "Isi bulan Mulai dulu kalau bulan Selesai diisi.",
+  path: ["startDate"],
+};
 
 export const idInput = z.object({ id: z.string().min(1) });
 export const reorderInput = z.object({
@@ -65,6 +73,7 @@ export const projectInput = z
     endDate: month.nullable(),
     status: z.enum(["draft", "published"]),
   })
+  .refine(hasStart, startError)
   .refine(isPeriodValid, periodError);
 
 export const experienceInput = z
