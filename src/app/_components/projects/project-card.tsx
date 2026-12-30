@@ -39,7 +39,7 @@ export function ProjectCard({
       <div className="flex flex-1 flex-col p-5">
         <Title
           className={cn(
-            "font-semibold",
+            "line-clamp-1 font-semibold",
             size === "large" ? "text-heading" : "text-subheading",
           )}
         >
@@ -47,7 +47,7 @@ export function ProjectCard({
             {project.title}
           </Link>
         </Title>
-        <p className="text-body mt-0.5">
+        <p className="text-body mt-0.5 line-clamp-2">
           {localize(locale, project.summaryId, project.summaryEn)}
         </p>
         <p className="text-small text-muted-foreground mt-3 mb-3">
