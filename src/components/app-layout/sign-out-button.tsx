@@ -23,7 +23,7 @@ export function SignOutButton({ labelClass }: { labelClass: string }) {
       // Mencegah peringatan bawaan browser karena pengguna sudah mengonfirmasi.
       setUnsavedChanges(false);
       // Memuat ulang halaman untuk membersihkan data dashboard.
-      window.location.assign("/login");
+      window.location.assign("/");
     } catch {
       showError(new Error("Gagal keluar. Coba lagi."));
       setIsSigningOut(false);

@@ -104,9 +104,8 @@ for (const width of widths) {
     await page.getByLabel("Judul project").fill("Belum disimpan");
     await openDialog();
     await expect(dialog).toContainText("belum disimpan akan hilang");
-    const leaving = page.waitForRequest("**/login");
     await dialog.getByRole("button", { name: "Keluar" }).click();
-    await leaving;
+    await expect(page).toHaveURL("/");
     expect(requests).toBe(1);
     expect(nativePrompts).toEqual([]);
   });
