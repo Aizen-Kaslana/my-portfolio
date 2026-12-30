@@ -14,7 +14,7 @@ export function SkillsSection({ groups }: { groups: SkillGroup[] }) {
   return (
     <section id="skills" className="relative overflow-hidden py-16">
       <div className="container-page relative">
-        <Logo className="text-mist-1 absolute top-24 -right-6 hidden size-48 lg:block" />
+        <Logo className="text-mist-1 animate-float absolute top-24 -right-6 hidden size-48 [--float-distance:1.5rem] [animation-duration:3s] motion-reduce:animate-none lg:block" />
         <SectionHeading>Skills</SectionHeading>
         <ul className="relative mt-8 border-t">
           {filledGroups.map((group) => (

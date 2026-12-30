@@ -8,6 +8,7 @@ export type ProjectRowsProps = {
   featuredCount: number;
   onToggleFeatured: (project: Project, isFeatured: boolean) => void;
   onDelete: (project: Project) => void;
+  onReorder: (ids: string[]) => void;
 };
 
 type ProjectRowActionsProps = {

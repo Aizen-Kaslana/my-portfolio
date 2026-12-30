@@ -9,14 +9,23 @@ import { Panel } from "@/app/_components/dashboard/panel";
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
+import { applyOptimistic, sortByIds } from "@/lib/optimistic";
 import { MAX_FEATURED } from "@/lib/project-rules";
 import { type Project } from "@/lib/types";
+import { api, type RouterOutputs } from "@/trpc/react";
 import { ProjectListMobile } from "./project-list-mobile";
 import { ProjectTable } from "./project-table";
 
-/** Daftar My Project. Perubahan hanya di layar sampai tahap 3. */
-export function ProjectManager({ initial }: { initial: Project[] }) {
-  const [projects, setProjects] = useState(initial);
+type ProjectManagerProps = { initial: RouterOutputs["project"]["listAll"] };
+
+export function ProjectManager({ initial }: ProjectManagerProps) {
+  const query = api.useUtils().project.listAll;
+  const { data: projects } = api.project.listAll.useQuery(undefined, {
+    initialData: initial,
+  });
+  const setFeatured = api.project.setFeatured.useMutation();
+  const reorder = api.project.reorder.useMutation();
+  const remove = api.project.delete.useMutation();
   const [deleting, setDeleting] = useState<Project | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -32,10 +41,33 @@ export function ProjectManager({ initial }: { initial: Project[] }) {
       );
       return;
     }
-    setProjects((current) =>
-      current.map((item) =>
+    void applyOptimistic(
+      query,
+      projects.map((item) =>
         item.id === project.id ? { ...item, isFeatured } : item,
       ),
+      () => setFeatured.mutateAsync({ id: project.id, isFeatured }),
+      isFeatured
+        ? "Project ditampilkan di landing."
+        : "Project disembunyikan dari landing.",
+    );
+  };
+
+  const saveOrder = (ids: string[]) =>
+    void applyOptimistic(
+      query,
+      sortByIds(projects, ids),
+      () => reorder.mutateAsync({ ids }),
+      "Urutan project disimpan.",
+    );
+
+  const confirmDelete = () => {
+    if (!deleting) return;
+    void applyOptimistic(
+      query,
+      projects.filter(({ id }) => id !== deleting.id),
+      () => remove.mutateAsync({ id: deleting.id }),
+      "Project dihapus.",
     );
   };
 
@@ -65,6 +97,7 @@ export function ProjectManager({ initial }: { initial: Project[] }) {
     featuredCount,
     onToggleFeatured: toggleFeatured,
     onDelete: askDelete,
+    onReorder: saveOrder,
   };
 
   return (
@@ -91,11 +124,7 @@ export function ProjectManager({ initial }: { initial: Project[] }) {
         onOpenChange={setDialogOpen}
         title="Hapus project?"
         description={`Project “${deleting?.title}” akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.`}
-        onConfirm={() =>
-          setProjects((current) =>
-            current.filter((item) => item.id !== deleting?.id),
-          )
-        }
+        onConfirm={confirmDelete}
       />
     </Panel>
   );

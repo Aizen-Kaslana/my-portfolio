@@ -7,4 +7,6 @@ export const routing = defineRouting({
   localePrefix: "as-needed",
   // `/` selalu berbahasa Indonesia, apa pun bahasa browser pengunjung.
   localeDetection: false,
+  // Pilihan bahasa sudah ada di URL, jadi cookie tidak diperlukan.
+  localeCookie: false,
 });

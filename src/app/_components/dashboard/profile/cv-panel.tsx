@@ -3,46 +3,45 @@
 import { FileText, Upload } from "lucide-react";
 
 import { Panel, PanelBody } from "@/app/_components/dashboard/panel";
-import { Button } from "@/components/ui/button";
-import { showPreviewNotice } from "@/lib/preview-notice";
-import { type Profile } from "@/lib/types";
+import { UploadButton } from "@/app/_components/dashboard/upload-button";
+import { getFileName } from "@/lib/assets";
+import { type ProfilePanelProps } from "./profile-form-values";
 
-export function CvPanel({
-  cvIdUrl,
-  cvEnUrl,
-}: Pick<Profile, "cvIdUrl" | "cvEnUrl">) {
+export function CvPanel({ values, onChange }: ProfilePanelProps) {
   const files = [
-    { label: "CV Indonesia", url: cvIdUrl },
-    { label: "CV Inggris", url: cvEnUrl },
-  ];
+    { key: "cvIdUrl", label: "CV Indonesia" },
+    { key: "cvEnUrl", label: "CV Inggris" },
+  ] as const;
 
   return (
     <Panel title="Daftar riwayat hidup">
       <PanelBody className="divide-y md:py-2">
-        {files.map(({ label, url }) => (
-          <div key={label} className="py-4">
-            <h3 className="font-sans font-semibold">{label}</h3>
-            <p className="text-muted-foreground mt-2 flex items-center gap-3">
-              <FileText
-                aria-hidden="true"
-                className="text-primary size-5 shrink-0"
-              />
-              <span className="min-w-0 truncate">
-                {url?.split("/").pop() ?? "Belum diunggah"}
-              </span>
-            </p>
-            <Button
-              type="button"
-              variant="link"
-              onClick={() =>
-                showPreviewNotice("Unggah CV baru aktif di tahap 3.")
-              }
-            >
-              <Upload aria-hidden="true" className="size-5" />
-              Unggah CV baru
-            </Button>
-          </div>
-        ))}
+        {files.map(({ key, label }) => {
+          const url = values[key];
+          return (
+            <div key={key} className="py-4">
+              <h3 className="font-sans font-semibold">{label}</h3>
+              <p className="text-muted-foreground mt-2 flex items-center gap-3">
+                <FileText
+                  aria-hidden="true"
+                  className="text-primary size-5 shrink-0"
+                />
+                <span className="min-w-0 truncate">
+                  {url ? getFileName(url) : "Belum diunggah"}
+                </span>
+              </p>
+              <UploadButton
+                kind="cv"
+                label={`Pilih file ${label}`}
+                variant="link"
+                onUploaded={(fileUrl) => onChange({ [key]: fileUrl })}
+              >
+                <Upload aria-hidden="true" className="size-5" />
+                Unggah CV baru
+              </UploadButton>
+            </div>
+          );
+        })}
         <p className="text-small text-muted-foreground py-4">PDF, maks. 4 MB</p>
       </PanelBody>
     </Panel>

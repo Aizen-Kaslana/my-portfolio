@@ -1,26 +1,20 @@
-import {
-  createCallerFactory,
-  createTRPCRouter,
-  publicProcedure,
-} from "@/server/api/trpc";
+import { experienceRouter } from "@/server/api/routers/experience";
+import { githubRouter } from "@/server/api/routers/github";
+import { profileRouter } from "@/server/api/routers/profile";
+import { projectRouter } from "@/server/api/routers/project";
+import { skillRouter } from "@/server/api/routers/skill";
+import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
 
-/**
- * This is the primary router for your server.
- *
- * All routers added in /api/routers should be manually added here.
- */
+/** Router utama. Router baru di `routers/` didaftarkan di sini. */
 export const appRouter = createTRPCRouter({
-  // Tipe client tRPC menolak router kosong. Hapus setelah router tahap 3 ada.
-  health: publicProcedure.query(() => "ok"),
+  profile: profileRouter,
+  project: projectRouter,
+  experience: experienceRouter,
+  skill: skillRouter,
+  github: githubRouter,
 });
 
-// export type definition of API
 export type AppRouter = typeof appRouter;
 
-/**
- * Create a server-side caller for the tRPC API.
- * @example
- * const trpc = createCaller(createContext);
- * const res = await trpc.health();
- */
+/** Memanggil tRPC langsung dari server. */
 export const createCaller = createCallerFactory(appRouter);

@@ -1,18 +1,19 @@
 "use client";
 
-import { ChevronRight, LogOut } from "lucide-react";
-import Image from "next/image";
+import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { BrandIcon } from "@/components/brand-icon";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
-import { showPreviewNotice } from "@/lib/preview-notice";
+import { trackTask } from "@/lib/activity";
+import { authClient } from "@/lib/auth-client";
+import { showError } from "@/lib/optimistic";
 import { cn } from "@/lib/utils";
+import { HoverPrefetchLink } from "./hover-prefetch-link";
 import { isActivePath, navItems } from "./nav-items";
-
-export type SidebarUser = { name: string; photoUrl: string | null };
+import { ProfileMenu, type SidebarUser } from "./profile-menu";
 
 type SidebarContentProps = { user: SidebarUser; onNavigate?: () => void };
 
@@ -21,7 +22,13 @@ const labelClass = "md:sr-only lg:not-sr-only";
 
 export function SidebarContent({ user, onNavigate }: SidebarContentProps) {
   const pathname = usePathname();
-  const profileActive = isActivePath(pathname, "/dashboard/profile");
+
+  const signOut = async () => {
+    const { error } = await trackTask("Keluar…", () => authClient.signOut());
+    if (error) showError(new Error("Gagal keluar. Coba lagi."));
+    // Muat ulang penuh, supaya data dashboard di browser ikut dibersihkan.
+    else window.location.assign("/login");
+  };
 
   return (
     <div className="flex h-full flex-col overflow-y-auto p-5 md:px-3 lg:px-5">
@@ -40,7 +47,7 @@ export function SidebarContent({ user, onNavigate }: SidebarContentProps) {
             const active = isActivePath(pathname, href);
             return (
               <li key={href}>
-                <Link
+                <HoverPrefetchLink
                   href={href}
                   title={label}
                   aria-current={active ? "page" : undefined}
@@ -57,7 +64,7 @@ export function SidebarContent({ user, onNavigate }: SidebarContentProps) {
                     <BrandIcon name="github" />
                   )}
                   <span className={labelClass}>{label}</span>
-                </Link>
+                </HoverPrefetchLink>
               </li>
             );
           })}
@@ -65,44 +72,17 @@ export function SidebarContent({ user, onNavigate }: SidebarContentProps) {
       </nav>
 
       <div className="mt-auto space-y-5 border-t pt-5">
-        <Link
-          href="/dashboard/profile"
-          title="Profil"
-          aria-current={profileActive ? "page" : undefined}
-          onClick={onNavigate}
-          className={cn(
-            "hover:bg-surface-tint flex items-center gap-2.5 rounded-md p-2 md:justify-center md:p-1 lg:justify-start lg:p-2",
-            profileActive ? "bg-surface-tint" : "bg-background",
-          )}
-        >
-          {user.photoUrl && (
-            <Image
-              src={user.photoUrl}
-              alt=""
-              width={40}
-              height={40}
-              className="size-10 shrink-0 rounded-full object-cover"
-            />
-          )}
-          <span className={cn("min-w-0 flex-1", labelClass)}>
-            <span className="block truncate font-semibold">{user.name}</span>
-            <span className="text-small text-muted-foreground block">
-              Admin
-            </span>
-            <span className="sr-only">, buka profil</span>
-          </span>
-          <ChevronRight
-            aria-hidden="true"
-            className="text-primary size-4 md:hidden lg:block"
-          />
-        </Link>
+        <ProfileMenu
+          user={user}
+          active={isActivePath(pathname, "/dashboard/profile")}
+          labelClass={labelClass}
+          onNavigate={onNavigate}
+        />
         <Button
           variant="outline"
           title="Keluar"
           className="w-full md:px-0 lg:px-4"
-          onClick={() =>
-            showPreviewNotice("Login dan keluar baru aktif di tahap 3.")
-          }
+          onClick={() => void signOut()}
         >
           <LogOut aria-hidden="true" />
           <span className={labelClass}>Keluar</span>

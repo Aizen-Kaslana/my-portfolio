@@ -12,6 +12,8 @@ import superjson from "superjson";
 import { ZodError } from "zod";
 
 import { auth } from "@/server/better-auth";
+import { isAdminEmail } from "@/server/better-auth/admin";
+import { clearContentCache } from "@/server/cache";
 import { db } from "@/server/db";
 
 /**
@@ -26,16 +28,12 @@ import { db } from "@/server/db";
  *
  * @see https://trpc.io/docs/server/context
  */
-export const createTRPCContext = async (opts: { headers: Headers }) => {
-  const session = await auth.api.getSession({
-    headers: opts.headers,
-  });
-  return {
-    db,
-    session,
-    ...opts,
-  };
-};
+export const createTRPCContext = ({ headers }: { headers: Headers }) => ({
+  db,
+  headers,
+  /** Baru dibaca saat dibutuhkan, jadi data publik tidak menunggu pemeriksaan sesi. */
+  getSession: () => auth.api.getSession({ headers }),
+});
 
 /**
  * 2. INITIALIZATION
@@ -47,14 +45,21 @@ export const createTRPCContext = async (opts: { headers: Headers }) => {
 const t = initTRPC.context<typeof createTRPCContext>().create({
   transformer: superjson,
   errorFormatter({ shape, error }) {
-    return {
-      ...shape,
-      data: {
-        ...shape.data,
-        zodError:
-          error.cause instanceof ZodError ? error.cause.flatten() : null,
-      },
-    };
+    const { cause } = error;
+    if (cause instanceof ZodError) {
+      const message = cause.issues[0]?.message ?? "Isian tidak valid.";
+      return {
+        ...shape,
+        message,
+        data: { ...shape.data, zodError: cause.flatten() },
+      };
+    }
+    // Galat tak terduga bisa memuat isi query, jadi rinciannya hanya dicatat di server.
+    const message =
+      error.code === "INTERNAL_SERVER_ERROR"
+        ? "Terjadi kesalahan di server. Coba lagi."
+        : shape.message;
+    return { ...shape, message, data: { ...shape.data, zodError: null } };
   },
 });
 
@@ -79,56 +84,30 @@ export const createCallerFactory = t.createCallerFactory;
  */
 export const createTRPCRouter = t.router;
 
-/**
- * Middleware for timing procedure execution and adding an artificial delay in development.
- *
- * You can remove this if you don't like it, but it can help catch unwanted waterfalls by simulating
- * network latency that would occur in production but not in local development.
- */
-const timingMiddleware = t.middleware(async ({ next, path }) => {
-  const start = Date.now();
+/** Prosedur publik. Dipakai untuk membaca isi yang memang boleh dilihat siapa saja. */
+export const publicProcedure = t.procedure;
 
-  if (t._config.isDev) {
-    // artificial delay in dev
-    const waitMs = Math.floor(Math.random() * 400) + 100;
-    await new Promise((resolve) => setTimeout(resolve, waitMs));
+/** Memeriksa sesi dan email admin pada setiap permintaan (PRD bagian 10). */
+export const adminProcedure = t.procedure.use(async ({ ctx, next }) => {
+  const user = (await ctx.getSession())?.user;
+  if (!user) {
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: "Sesi sudah berakhir. Masuk lagi untuk melanjutkan.",
+    });
   }
-
-  const result = await next();
-
-  const end = Date.now();
-  console.log(`[TRPC] ${path} took ${end - start}ms to execute`);
-
-  return result;
+  if (!isAdminEmail(user.email)) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Akun ini tidak terdaftar sebagai admin.",
+    });
+  }
+  return next();
 });
 
-/**
- * Public (unauthenticated) procedure
- *
- * This is the base piece you use to build new queries and mutations on your tRPC API. It does not
- * guarantee that a user querying is authorized, but you can still access user session data if they
- * are logged in.
- */
-export const publicProcedure = t.procedure.use(timingMiddleware);
-
-/**
- * Protected (authenticated) procedure
- *
- * If you want a query or mutation to ONLY be accessible to logged in users, use this. It verifies
- * the session is valid and guarantees `ctx.session.user` is not null.
- *
- * @see https://trpc.io/docs/procedures
- */
-export const protectedProcedure = t.procedure
-  .use(timingMiddleware)
-  .use(({ ctx, next }) => {
-    if (!ctx.session?.user) {
-      throw new TRPCError({ code: "UNAUTHORIZED" });
-    }
-    return next({
-      ctx: {
-        // infers the `session` as non-nullable
-        session: { ...ctx.session, user: ctx.session.user },
-      },
-    });
-  });
+/** Untuk semua prosedur tulis: setelah berhasil, cache halaman publik dibersihkan. */
+export const adminMutation = adminProcedure.use(async ({ next }) => {
+  const result = await next();
+  if (result.ok) clearContentCache();
+  return result;
+});

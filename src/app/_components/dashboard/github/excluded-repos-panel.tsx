@@ -15,15 +15,16 @@ import {
 } from "@/components/ui/select";
 
 type ExcludedReposPanelProps = {
-  initial: string[];
+  excluded: string[];
   availableRepos: string[];
+  onChange: (excluded: string[]) => void;
 };
 
 export function ExcludedReposPanel({
-  initial,
+  excluded,
   availableRepos,
+  onChange,
 }: ExcludedReposPanelProps) {
-  const [excluded, setExcluded] = useState(initial);
   const [selected, setSelected] = useState("");
   const [removing, setRemoving] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -31,7 +32,7 @@ export function ExcludedReposPanel({
 
   const add = () => {
     if (!selected) return;
-    setExcluded([...excluded, selected]);
+    onChange([...excluded, selected]);
     setSelected("");
   };
 
@@ -39,15 +40,26 @@ export function ExcludedReposPanel({
     <Panel title="Repo yang dikecualikan">
       <PanelBody>
         <p className="text-muted-foreground">
-          Repo ini tidak ditampilkan atau dihitung dalam statistik GitHub.
+          Repo ini tidak masuk jumlah repo, bahasa, dan daftar repo terbaru.
+          Angka kontribusi tidak berubah.
         </p>
         <div className="mt-4 flex gap-3">
-          <Select value={selected} onValueChange={setSelected}>
+          <Select
+            value={selected}
+            onValueChange={setSelected}
+            disabled={options.length === 0}
+          >
             <SelectTrigger
               aria-label="Repo yang akan dikecualikan"
               className="min-w-0 flex-1"
             >
-              <SelectValue placeholder="Pilih repo" />
+              <SelectValue
+                placeholder={
+                  availableRepos.length === 0
+                    ? "Data repo belum ada"
+                    : "Pilih repo"
+                }
+              />
             </SelectTrigger>
             <SelectContent>
               {options.map((repo) => (
@@ -62,7 +74,7 @@ export function ExcludedReposPanel({
           </Button>
         </div>
         {excluded.length > 0 && (
-          <ul className="mt-4 divide-y border-t">
+          <ul className="scroll-list mt-4 divide-y border-t">
             {excluded.map((repo) => (
               <li key={repo} className="flex min-h-16 items-center gap-3">
                 <BookMarked
@@ -91,10 +103,8 @@ export function ExcludedReposPanel({
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         title="Hapus dari daftar?"
-        description={`Repo “${removing}” akan kembali ditampilkan dan dihitung dalam statistik GitHub.`}
-        onConfirm={() =>
-          setExcluded(excluded.filter((repo) => repo !== removing))
-        }
+        description={`Repo “${removing}” akan kembali masuk jumlah repo, bahasa, dan daftar repo terbaru.`}
+        onConfirm={() => onChange(excluded.filter((repo) => repo !== removing))}
       />
     </Panel>
   );

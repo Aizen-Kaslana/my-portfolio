@@ -3,7 +3,8 @@ import { type Metadata } from "next";
 import { AppLayout } from "@/layouts/app-layout";
 import { env } from "@/env";
 import { RootDocument } from "@/layouts/root-document";
-import { profile } from "@/lib/sample-data";
+import { requireAdmin } from "@/server/better-auth/server";
+import { api } from "@/trpc/server";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),
@@ -11,15 +12,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// TODO tahap 3: periksa sesi dan email admin di sini (PRD bagian 10).
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const [{ email }, { name, photoUrl }] = await Promise.all([
+    requireAdmin(),
+    api.profile.get(),
+  ]);
+
   return (
     <RootDocument lang="id">
-      <AppLayout user={{ name: profile.name, photoUrl: profile.photoUrl }}>
-        {children}
-      </AppLayout>
+      <AppLayout user={{ name, photoUrl, email }}>{children}</AppLayout>
     </RootDocument>
   );
 }

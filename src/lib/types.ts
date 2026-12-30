@@ -1,4 +1,4 @@
-/** Bentuk data mengikuti tabel di PRD bagian 8, supaya di tahap 3 tinggal diganti sumbernya. */
+/** Bentuk data mengikuti tabel di PRD bagian 8. */
 
 export type Language = "id" | "en";
 
@@ -9,7 +9,6 @@ export type Profile = {
   summaryId: string;
   summaryEn: string | null;
   photoUrl: string | null;
-  location: string | null;
   email: string;
   githubUrl: string | null;
   linkedinUrl: string | null;
@@ -86,4 +85,22 @@ export type GithubSummary = {
     pushedAt: Date;
   }[];
   fetchedAt: Date;
+};
+
+/** Data mentah dari GitHub, disimpan di `github_cache`. Ringkasannya dihitung saat dibaca. */
+export type GithubRepo = {
+  name: string;
+  url: string;
+  isFork: boolean;
+  /** Tanggal ISO. Kosong kalau repo belum pernah di-push. */
+  pushedAt: string | null;
+  primaryLanguage: string | null;
+  /** Ukuran kode per bahasa, dalam byte. */
+  languages: { name: string; size: number }[];
+};
+
+export type GithubData = {
+  username: string;
+  contributions: number;
+  repos: GithubRepo[];
 };

@@ -1,9 +1,9 @@
 import { Field } from "@/app/_components/dashboard/field";
 import { Panel, PanelBody } from "@/app/_components/dashboard/panel";
 import { Input } from "@/components/ui/input";
-import { type Profile } from "@/lib/types";
+import { type ProfilePanelProps } from "./profile-form-values";
 
-export function ContactPanel({ profile }: { profile: Profile }) {
+export function ContactPanel({ values, onChange }: ProfilePanelProps) {
   return (
     <Panel title="Kontak">
       <PanelBody className="space-y-5">
@@ -12,7 +12,8 @@ export function ContactPanel({ profile }: { profile: Profile }) {
             id="email"
             type="email"
             autoComplete="email"
-            defaultValue={profile.email}
+            value={values.email}
+            onChange={(event) => onChange({ email: event.target.value })}
           />
         </Field>
         <Field id="github" label="GitHub">
@@ -20,7 +21,8 @@ export function ContactPanel({ profile }: { profile: Profile }) {
             id="github"
             type="url"
             placeholder="https://"
-            defaultValue={profile.githubUrl ?? ""}
+            value={values.githubUrl}
+            onChange={(event) => onChange({ githubUrl: event.target.value })}
           />
         </Field>
         <Field id="linkedin" label="LinkedIn">
@@ -28,7 +30,8 @@ export function ContactPanel({ profile }: { profile: Profile }) {
             id="linkedin"
             type="url"
             placeholder="https://"
-            defaultValue={profile.linkedinUrl ?? ""}
+            value={values.linkedinUrl}
+            onChange={(event) => onChange({ linkedinUrl: event.target.value })}
           />
         </Field>
       </PanelBody>

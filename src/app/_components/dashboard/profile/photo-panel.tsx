@@ -3,10 +3,12 @@
 import Image from "next/image";
 
 import { Panel, PanelBody } from "@/app/_components/dashboard/panel";
-import { Button } from "@/components/ui/button";
-import { showPreviewNotice } from "@/lib/preview-notice";
+import { UploadButton } from "@/app/_components/dashboard/upload-button";
+import { type ProfilePanelProps } from "./profile-form-values";
 
-export function PhotoPanel({ photoUrl }: { photoUrl: string | null }) {
+export function PhotoPanel({ values, onChange }: ProfilePanelProps) {
+  const { photoUrl } = values;
+
   return (
     <Panel title="Foto profil">
       <PanelBody className="flex flex-wrap items-center gap-5 md:py-5">
@@ -22,15 +24,14 @@ export function PhotoPanel({ photoUrl }: { photoUrl: string | null }) {
           )}
         </div>
         <div>
-          <Button
-            type="button"
+          <UploadButton
+            kind="photo"
+            label="Pilih foto profil"
             variant="outline"
-            onClick={() =>
-              showPreviewNotice("Unggah foto baru aktif di tahap 3.")
-            }
+            onUploaded={(url) => onChange({ photoUrl: url })}
           >
             {photoUrl ? "Ganti foto" : "Unggah foto"}
-          </Button>
+          </UploadButton>
           <p className="text-small text-muted-foreground mt-2">
             JPG, PNG, atau WebP, maks. 4 MB
           </p>

@@ -5,43 +5,46 @@ import { useState } from "react";
 import { Field } from "@/app/_components/dashboard/field";
 import { LanguageTabs } from "@/app/_components/dashboard/language-tabs";
 import { Panel, PanelBody } from "@/app/_components/dashboard/panel";
+import { TextareaField } from "@/app/_components/dashboard/textarea-field";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { type Language, type Profile } from "@/lib/types";
+import { LIMITS } from "@/lib/limits";
+import { type Language } from "@/lib/types";
+import { type ProfilePanelProps } from "./profile-form-values";
 
-export function PersonalPanel({ profile }: { profile: Profile }) {
+export function PersonalPanel({ values, onChange }: ProfilePanelProps) {
   const [language, setLanguage] = useState<Language>("id");
-  const [texts, setTexts] = useState({
-    id: { headline: profile.headlineId, summary: profile.summaryId },
-    en: {
-      headline: profile.headlineEn ?? "",
-      summary: profile.summaryEn ?? "",
-    },
-  });
-  const updateText = (change: Partial<(typeof texts)["id"]>) =>
-    setTexts({ ...texts, [language]: { ...texts[language], ...change } });
+  const suffix = language === "id" ? "Id" : "En";
 
   return (
     <Panel title="Data pribadi">
       <PanelBody className="space-y-5">
         <Field id="name" label="Nama lengkap">
-          <Input id="name" autoComplete="name" defaultValue={profile.name} />
+          <Input
+            id="name"
+            maxLength={LIMITS.name}
+            autoComplete="name"
+            value={values.name}
+            onChange={(event) => onChange({ name: event.target.value })}
+          />
         </Field>
         <LanguageTabs value={language} onChange={setLanguage} />
         <Field id="headline" label="Profesi">
           <Input
             id="headline"
-            value={texts[language].headline}
-            onChange={(event) => updateText({ headline: event.target.value })}
+            maxLength={LIMITS.headline}
+            value={values[`headline${suffix}`]}
+            onChange={(event) =>
+              onChange({ [`headline${suffix}`]: event.target.value })
+            }
           />
         </Field>
-        <Field id="summary" label="Ringkasan">
-          <Textarea
-            id="summary"
-            value={texts[language].summary}
-            onChange={(event) => updateText({ summary: event.target.value })}
-          />
-        </Field>
+        <TextareaField
+          id="summary"
+          label="Ringkasan"
+          value={values[`summary${suffix}`]}
+          maxLength={LIMITS.profileSummary}
+          onChange={(summary) => onChange({ [`summary${suffix}`]: summary })}
+        />
       </PanelBody>
     </Panel>
   );

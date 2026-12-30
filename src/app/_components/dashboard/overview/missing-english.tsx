@@ -14,7 +14,7 @@ export function MissingEnglish({ projects }: { projects: Project[] }) {
           Semua project sudah punya versi Inggris.
         </p>
       ) : (
-        <ul className="divide-y">
+        <ul className="scroll-list divide-y">
           {projects.map((project) => (
             <li
               key={project.id}

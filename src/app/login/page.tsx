@@ -1,11 +1,25 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { LoginPanel } from "@/app/_components/login/login-panel";
+import { isAdminEmail } from "@/server/better-auth/admin";
+import { getSession } from "@/server/better-auth/server";
+
+/** Pembatalan dan gangguan dari Google dibedakan dari akun yang memang ditolak. */
+const getErrorMessage = (error: string | undefined) => {
+  if (!error) return null;
+  if (error === "access_denied") return "Login dibatalkan.";
+  return error === "not_admin"
+    ? "Akun ini tidak terdaftar sebagai admin."
+    : "Login gagal. Coba lagi.";
+};
 
 type LoginPageProps = { searchParams: Promise<{ error?: string }> };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const session = await getSession();
+  if (session && isAdminEmail(session.user.email)) redirect("/dashboard");
   const { error } = await searchParams;
 
   return (
@@ -19,7 +33,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           Kembali ke beranda
         </Link>
       </div>
-      <LoginPanel hasError={Boolean(error)} />
+      <LoginPanel error={getErrorMessage(error)} />
     </main>
   );
 }

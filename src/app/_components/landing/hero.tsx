@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 
@@ -7,12 +7,11 @@ import { HeroWaves } from "@/components/waves";
 import { Link } from "@/i18n/navigation";
 import { localize } from "@/lib/format";
 import { type Profile } from "@/lib/types";
-import { DownloadCvButton } from "./download-cv-button";
 
 export function Hero({ profile }: { profile: Profile }) {
   const t = useTranslations("Hero");
   const locale = useLocale();
-  const cvUrl = localize(locale, profile.cvIdUrl, profile.cvEnUrl);
+  const hasCv = localize(locale, profile.cvIdUrl, profile.cvEnUrl);
 
   return (
     <section className="bg-surface-tint relative overflow-hidden">
@@ -38,11 +37,13 @@ export function Hero({ profile }: { profile: Profile }) {
                 <ArrowRight aria-hidden="true" />
               </Link>
             </Button>
-            {cvUrl && (
-              <DownloadCvButton
-                label={t("downloadCv")}
-                notice={t("cvNotice")}
-              />
+            {hasCv && (
+              <Button asChild variant="outline" className="has-[>svg]:px-6">
+                <a href={locale === "en" ? "/cv?lang=en" : "/cv"} download>
+                  <Download aria-hidden="true" />
+                  {t("downloadCv")}
+                </a>
+              </Button>
             )}
           </div>
         </div>

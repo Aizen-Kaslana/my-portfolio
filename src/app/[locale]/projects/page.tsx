@@ -3,8 +3,7 @@ import { type Locale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { ProjectList } from "@/app/_components/projects/project-list";
-import { getPublishedProjects } from "@/lib/project-rules";
-import { projects } from "@/lib/sample-data";
+import { publicApi } from "@/trpc/public";
 
 type ProjectsPageProps = { params: Promise<{ locale: Locale }> };
 
@@ -20,5 +19,5 @@ export default async function ProjectsPage({ params }: ProjectsPageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <ProjectList projects={getPublishedProjects(projects)} />;
+  return <ProjectList projects={await publicApi.projects()} />;
 }

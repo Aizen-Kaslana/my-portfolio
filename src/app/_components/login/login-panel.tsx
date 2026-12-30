@@ -3,7 +3,7 @@ import { CircleAlert } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { GoogleSignInButton } from "./google-sign-in-button";
 
-export function LoginPanel({ hasError }: { hasError: boolean }) {
+export function LoginPanel({ error }: { error: string | null }) {
   return (
     <div className="flex w-full max-w-98.5 flex-col items-center text-center">
       <Logo className="size-12" />
@@ -11,13 +11,13 @@ export function LoginPanel({ hasError }: { hasError: boolean }) {
       <p className="text-muted-foreground mt-3">
         Gunakan akun Google yang terdaftar sebagai admin.
       </p>
-      {hasError && (
+      {error && (
         <p
           role="alert"
           className="text-destructive mt-4 flex items-center gap-2"
         >
           <CircleAlert aria-hidden="true" className="size-4.5 shrink-0" />
-          Akun ini tidak terdaftar sebagai admin.
+          {error}
         </p>
       )}
       <GoogleSignInButton />

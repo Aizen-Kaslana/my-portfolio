@@ -13,7 +13,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { SidebarContent, type SidebarUser } from "./sidebar-content";
+import { type SidebarUser } from "./profile-menu";
+import { SidebarContent } from "./sidebar-content";
 
 /** Bilah atas di bawah `md`, sidebar menjadi menu geser dari kiri. */
 export function MobileSidebar({ user }: { user: SidebarUser }) {

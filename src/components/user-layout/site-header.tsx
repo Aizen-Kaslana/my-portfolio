@@ -14,13 +14,13 @@ export function SiteHeader({ name }: { name: string }) {
       <div className="container-page flex h-[5.4375rem] items-center justify-between gap-4">
         <Link
           href="/"
-          className="font-heading text-subheading flex min-h-11 items-center gap-3 font-semibold"
+          className="font-heading text-subheading flex min-h-11 min-w-0 items-center gap-3 font-semibold"
         >
-          <Logo />
-          {name}
+          <Logo className="shrink-0" />
+          <span className="truncate">{name}</span>
         </Link>
 
-        <div className="hidden items-center gap-9 lg:flex">
+        <div className="hidden shrink-0 items-center gap-9 lg:flex">
           <nav aria-label={t("label")} className="flex gap-9">
             {navItems.map(({ key, href }) => (
               <Link

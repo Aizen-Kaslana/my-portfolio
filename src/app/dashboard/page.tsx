@@ -7,19 +7,30 @@ import { ProjectStats } from "@/app/_components/dashboard/overview/project-stats
 import { RecentProjects } from "@/app/_components/dashboard/overview/recent-projects";
 import { PageHeader } from "@/app/_components/dashboard/page-header";
 import { formatPeriod } from "@/lib/format";
-import { getPublishedProjects, isMissingEnglish } from "@/lib/project-rules";
-import {
-  experiences,
-  githubSettings,
-  githubSummary,
-  projects,
-  skillGroups,
-} from "@/lib/sample-data";
+import { isMissingEnglish } from "@/lib/project-rules";
+import { requireAdmin } from "@/server/better-auth/server";
+import { api } from "@/trpc/server";
 
 const RECENT_LIMIT = 3;
 
-export default function DashboardPage() {
-  const publishedCount = getPublishedProjects(projects).length;
+export default async function DashboardPage() {
+  await requireAdmin();
+  const [
+    projects,
+    skillGroups,
+    experiences,
+    { username, problem },
+    githubSummary,
+  ] = await Promise.all([
+    api.project.listAll(),
+    api.skill.list(),
+    api.experience.list(),
+    api.github.getSettings(),
+    api.github.summary(),
+  ]);
+  const publishedCount = projects.filter(
+    (project) => project.status === "published",
+  ).length;
   const recent = [...projects]
     .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
     .slice(0, RECENT_LIMIT);
@@ -31,7 +42,8 @@ export default function DashboardPage() {
       <PageHeader title="Dashboard" />
       <div className="space-y-4">
         <GithubOverview
-          username={githubSettings.username}
+          username={username}
+          problem={problem}
           summary={githubSummary}
         />
         <ProjectStats

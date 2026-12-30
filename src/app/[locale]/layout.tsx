@@ -1,21 +1,22 @@
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 
 import { env } from "@/env";
 import { routing } from "@/i18n/routing";
 import { RootDocument } from "@/layouts/root-document";
 import { UserLayout } from "@/layouts/user-layout";
-import { profile } from "@/lib/sample-data";
+import { localize } from "@/lib/format";
+import { publicApi } from "@/trpc/public";
 
 type LocaleLayoutProps = Readonly<{
   children: React.ReactNode;
   params: Promise<{ locale: string }>;
 }>;
 
-export const generateStaticParams = () =>
-  routing.locales.map((locale) => ({ locale }));
+/** Halaman dibuat saat pertama dibuka lalu disimpan, jadi build tidak membutuhkan database. */
+export const generateStaticParams = () => [];
 
 export async function generateMetadata({
   params,
@@ -23,12 +24,12 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
 
-  const t = await getTranslations({ locale, namespace: "Metadata" });
+  const { name, summaryId, summaryEn } = await publicApi.profile();
 
   return {
     metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),
-    title: { default: t("title"), template: `%s | ${t("title")}` },
-    description: t("description"),
+    title: { default: name, template: `%s | ${name}` },
+    description: localize(locale, summaryId, summaryEn),
   };
 }
 
@@ -39,11 +40,12 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  const { name } = await publicApi.profile();
 
   return (
     <RootDocument lang={locale}>
       <NextIntlClientProvider>
-        <UserLayout name={profile.name}>{children}</UserLayout>
+        <UserLayout name={name}>{children}</UserLayout>
       </NextIntlClientProvider>
     </RootDocument>
   );

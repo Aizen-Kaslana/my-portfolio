@@ -5,96 +5,72 @@ import { useState } from "react";
 
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog";
 import { EmptyState } from "@/components/empty-state";
+import { SortableList } from "@/components/sortable";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { type SkillGroup } from "@/lib/types";
+import { type Skill, type SkillGroup } from "@/lib/types";
+import { type RouterOutputs } from "@/trpc/react";
 import { NameDialog } from "./name-dialog";
 import { SkillGroupSection } from "./skill-group-section";
+import { useSkillActions } from "./use-skill-actions";
 
-type Target = { group: SkillGroup; skill?: { id: string; name: string } };
+type DeleteTarget = { group: SkillGroup; skill?: Skill };
 
-/** Kelompok skill dan isinya. Perubahan hanya di layar sampai tahap 3. */
-export function SkillManager({ initial }: { initial: SkillGroup[] }) {
-  const [groups, setGroups] = useState(initial);
-  const [addingGroup, setAddingGroup] = useState(false);
+type SkillManagerProps = { initial: RouterOutputs["skill"]["list"] };
+
+/** Kelompok skill dan isinya. */
+export function SkillManager({ initial }: SkillManagerProps) {
+  const { groups, ...actions } = useSkillActions(initial);
+  /** `"new"` berarti menambah grup. */
+  const [editingGroup, setEditingGroup] = useState<SkillGroup | "new" | null>(
+    null,
+  );
   const [addingTo, setAddingTo] = useState<SkillGroup | null>(null);
-  const [deleting, setDeleting] = useState<Target | null>(null);
+  const [deleting, setDeleting] = useState<DeleteTarget | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const selected = editingGroup === "new" ? null : editingGroup;
 
-  const askDelete = (target: Target) => {
+  const askDelete = (target: DeleteTarget) => {
     setDeleting(target);
     setConfirmOpen(true);
   };
 
-  const addGroup = (nameId: string, nameEn: string) =>
-    setGroups([
-      ...groups,
-      {
-        id: crypto.randomUUID(),
-        nameId,
-        nameEn: nameEn || null,
-        sortOrder: groups.length + 1,
-        skills: [],
-      },
-    ]);
-
-  const addSkill = (name: string) =>
-    setGroups(
-      groups.map((group) =>
-        group.id === addingTo?.id
-          ? {
-              ...group,
-              skills: [
-                ...group.skills,
-                {
-                  id: crypto.randomUUID(),
-                  name,
-                  sortOrder: group.skills.length + 1,
-                },
-              ],
-            }
-          : group,
-      ),
-    );
-
   const confirmDelete = () => {
     if (!deleting) return;
-    const { group: target, skill } = deleting;
-    setGroups(
-      skill
-        ? groups.map((group) =>
-            group.id === target.id
-              ? {
-                  ...group,
-                  skills: group.skills.filter(({ id }) => id !== skill.id),
-                }
-              : group,
-          )
-        : groups.filter(({ id }) => id !== target.id),
-    );
+    if (deleting.skill) actions.deleteSkill(deleting.skill.id);
+    else actions.deleteGroup(deleting.group.id);
   };
 
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-subheading font-semibold">Daftar grup</h2>
-        <Button onClick={() => setAddingGroup(true)}>
+        <Button onClick={() => setEditingGroup("new")}>
           <Plus aria-hidden="true" />
           Tambah grup
         </Button>
       </div>
 
-      <Card className="mt-5 divide-y">
+      <Card className="mt-5">
         {groups.length === 0 && <EmptyState title="Belum ada grup" />}
-        {groups.map((group) => (
-          <SkillGroupSection
-            key={group.id}
-            group={group}
-            onAddSkill={() => setAddingTo(group)}
-            onDeleteGroup={() => askDelete({ group })}
-            onDeleteSkill={(skill) => askDelete({ group, skill })}
-          />
-        ))}
+        <SortableList
+          ids={groups.map(({ id }) => id)}
+          onReorder={actions.reorderGroups}
+        >
+          <ul className="scroll-list divide-y">
+            {groups.map((group) => (
+              <SkillGroupSection
+                key={group.id}
+                group={group}
+                onEditGroup={() => setEditingGroup(group)}
+                onAddSkill={() => setAddingTo(group)}
+                onDeleteGroup={() => askDelete({ group })}
+                onDeleteSkill={(skill) => askDelete({ group, skill })}
+                onReorderSkills={(ids) => actions.reorderSkills(group.id, ids)}
+              />
+            ))}
+          </ul>
+        </SortableList>
       </Card>
 
       <p className="text-small text-muted-foreground mt-5 flex items-center gap-2">
@@ -103,19 +79,27 @@ export function SkillManager({ initial }: { initial: SkillGroup[] }) {
       </p>
 
       <NameDialog
-        open={addingGroup}
-        onOpenChange={setAddingGroup}
-        title="Tambah grup"
+        key={selected?.id ?? "new"}
+        open={editingGroup !== null}
+        onOpenChange={(open) => !open && setEditingGroup(null)}
+        title={selected ? "Ubah grup" : "Tambah grup"}
         label="Nama grup"
         withEnglish
-        onSubmit={addGroup}
+        initial={
+          selected
+            ? { name: selected.nameId, nameEn: selected.nameEn ?? "" }
+            : undefined
+        }
+        onSubmit={(nameId, nameEn) =>
+          actions.saveGroup(selected?.id ?? null, { nameId, nameEn })
+        }
       />
       <NameDialog
         open={addingTo !== null}
         onOpenChange={(open) => !open && setAddingTo(null)}
         title="Tambah keahlian"
         label="Nama keahlian"
-        onSubmit={addSkill}
+        onSubmit={(name) => addingTo && actions.addSkill(addingTo.id, name)}
       />
       <ConfirmDeleteDialog
         open={confirmOpen}

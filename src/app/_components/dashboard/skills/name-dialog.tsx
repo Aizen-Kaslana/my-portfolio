@@ -19,6 +19,8 @@ type NameDialogProps = {
   title: string;
   label: string;
   withEnglish?: boolean;
+  /** Nilai awal saat mengubah. Kosong berarti menambah. */
+  initial?: { name: string; nameEn: string };
   onSubmit: (name: string, nameEn: string) => void;
 };
 
@@ -28,6 +30,7 @@ export function NameDialog({
   title,
   label,
   withEnglish,
+  initial,
   onSubmit,
 }: NameDialogProps) {
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -48,11 +51,16 @@ export function NameDialog({
         <DialogTitle>{title}</DialogTitle>
         <form onSubmit={submit} className="space-y-5">
           <Field id="name" label={withEnglish ? `${label} (Indonesia)` : label}>
-            <Input id="name" name="name" required />
+            <Input
+              id="name"
+              name="name"
+              defaultValue={initial?.name}
+              required
+            />
           </Field>
           {withEnglish && (
             <Field id="nameEn" label={`${label} (Inggris, boleh menyusul)`}>
-              <Input id="nameEn" name="nameEn" />
+              <Input id="nameEn" name="nameEn" defaultValue={initial?.nameEn} />
             </Field>
           )}
           <DialogFooter>
@@ -61,7 +69,7 @@ export function NameDialog({
                 Batal
               </Button>
             </DialogClose>
-            <Button type="submit">Tambah</Button>
+            <Button type="submit">{initial ? "Simpan" : "Tambah"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

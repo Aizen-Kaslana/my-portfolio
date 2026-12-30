@@ -1,15 +1,17 @@
 "use client";
 
 import { Pencil, Plus, X } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { Field } from "@/app/_components/dashboard/field";
 import { LanguageTabs } from "@/app/_components/dashboard/language-tabs";
 import {
+  fromEndValue,
   MonthSelect,
   toEndValue,
 } from "@/app/_components/dashboard/month-select";
 import { Panel, PanelBody } from "@/app/_components/dashboard/panel";
+import { TextareaField } from "@/app/_components/dashboard/textarea-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -19,18 +21,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { showPreviewNotice } from "@/lib/preview-notice";
+import { LIMITS } from "@/lib/limits";
+import { showError } from "@/lib/optimistic";
 import {
   type Experience,
   type ExperienceType,
   type Language,
 } from "@/lib/types";
+import { api } from "@/trpc/react";
 import { experienceTypes } from "./experience-types";
 
 type ExperienceFormProps = {
   item: Experience | null;
   defaultType: ExperienceType;
+  onDirtyChange: (isDirty: boolean) => void;
+  onSaved: (type: ExperienceType) => void;
   onClose: () => void;
   onDelete: () => void;
 };
@@ -38,24 +43,49 @@ type ExperienceFormProps = {
 export function ExperienceForm({
   item,
   defaultType,
+  onDirtyChange,
+  onSaved,
   onClose,
   onDelete,
 }: ExperienceFormProps) {
-  const [type, setType] = useState(item?.type ?? defaultType);
+  const [initial] = useState(() => ({
+    type: item?.type ?? defaultType,
+    organization: item?.organization ?? "",
+    startDate: item?.startDate ?? "",
+    endDate: toEndValue(item?.startDate ?? null, item?.endDate ?? null),
+    titleId: item?.titleId ?? "",
+    titleEn: item?.titleEn ?? "",
+    descriptionId: item?.descriptionId ?? "",
+    descriptionEn: item?.descriptionEn ?? "",
+  }));
+  const [values, setValues] = useState(initial);
   const [language, setLanguage] = useState<Language>("id");
-  const [texts, setTexts] = useState({
-    id: { title: item?.titleId ?? "", description: item?.descriptionId ?? "" },
-    en: { title: item?.titleEn ?? "", description: item?.descriptionEn ?? "" },
-  });
-  const labels = experienceTypes.find(({ value }) => value === type)!;
+  const create = api.experience.create.useMutation();
+  const update = api.experience.update.useMutation();
+  const suffix = language === "id" ? "Id" : "En";
+  const labels = experienceTypes.find(({ value }) => value === values.type)!;
   const HeaderIcon = item ? Pencil : Plus;
 
-  const updateText = (change: Partial<(typeof texts)["id"]>) =>
-    setTexts({ ...texts, [language]: { ...texts[language], ...change } });
+  const change = (next: Partial<typeof initial>) =>
+    setValues((current) => ({ ...current, ...next }));
 
-  const submit = (event: FormEvent) => {
+  const isDirty = JSON.stringify(values) !== JSON.stringify(initial);
+  useEffect(() => onDirtyChange(isDirty), [isDirty, onDirtyChange]);
+
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    showPreviewNotice();
+    if (!values.startDate) {
+      showError(new Error("Bulan Mulai wajib dipilih."));
+      return;
+    }
+    const data = { ...values, endDate: fromEndValue(values.endDate) };
+    try {
+      if (item) await update.mutateAsync({ id: item.id, data });
+      else await create.mutateAsync(data);
+      onSaved(values.type);
+    } catch (error) {
+      showError(error);
+    }
   };
 
   return (
@@ -73,12 +103,14 @@ export function ExperienceForm({
         </Button>
       }
     >
-      <form onSubmit={submit}>
+      <form onSubmit={(event) => void submit(event)} noValidate>
         <PanelBody className="space-y-5">
           <Field id="type" label="Kategori">
             <Select
-              value={type}
-              onValueChange={(value) => setType(value as ExperienceType)}
+              value={values.type}
+              onValueChange={(value) =>
+                change({ type: value as ExperienceType })
+              }
             >
               <SelectTrigger id="type">
                 <SelectValue />
@@ -93,20 +125,27 @@ export function ExperienceForm({
             </Select>
           </Field>
           <Field id="organization" label={labels.organizationLabel}>
-            <Input id="organization" defaultValue={item?.organization} />
+            <Input
+              id="organization"
+              maxLength={LIMITS.organization}
+              value={values.organization}
+              onChange={(event) => change({ organization: event.target.value })}
+            />
           </Field>
           <div className="grid grid-cols-2 gap-4">
             <Field id="start" label="Mulai">
-              <MonthSelect id="start" defaultValue={item?.startDate} />
+              <MonthSelect
+                id="start"
+                value={values.startDate}
+                onChange={(startDate) => change({ startDate })}
+              />
             </Field>
             <Field id="end" label="Selesai">
               <MonthSelect
                 id="end"
                 allowOngoing
-                defaultValue={toEndValue(
-                  item?.startDate ?? null,
-                  item?.endDate ?? null,
-                )}
+                value={values.endDate}
+                onChange={(endDate) => change({ endDate })}
               />
             </Field>
           </div>
@@ -114,19 +153,22 @@ export function ExperienceForm({
           <Field id="position" label={labels.titleLabel}>
             <Input
               id="position"
-              value={texts[language].title}
-              onChange={(event) => updateText({ title: event.target.value })}
-            />
-          </Field>
-          <Field id="description" label="Deskripsi">
-            <Textarea
-              id="description"
-              value={texts[language].description}
+              maxLength={LIMITS.experienceTitle}
+              value={values[`title${suffix}`]}
               onChange={(event) =>
-                updateText({ description: event.target.value })
+                change({ [`title${suffix}`]: event.target.value })
               }
             />
           </Field>
+          <TextareaField
+            id="description"
+            label="Deskripsi"
+            value={values[`description${suffix}`]}
+            maxLength={LIMITS.experienceDescription}
+            onChange={(description) =>
+              change({ [`description${suffix}`]: description })
+            }
+          />
         </PanelBody>
         <div className="flex flex-wrap justify-end gap-3 border-t p-4 md:px-6">
           {item && (
@@ -142,7 +184,9 @@ export function ExperienceForm({
           <Button type="button" variant="outline" onClick={onClose}>
             Batal
           </Button>
-          <Button type="submit">Simpan</Button>
+          <Button type="submit" disabled={create.isPending || update.isPending}>
+            Simpan
+          </Button>
         </div>
       </form>
     </Panel>

@@ -1,8 +1,4 @@
 {
-  "Metadata": {
-    "title": "Zaky Rizzan Zain",
-    "description": "Portofolio Zaky Rizzan Zain, Full-Stack Web Developer"
-  },
   "Nav": {
     "label": "Navigasi utama",
     "menu": "Menu",
@@ -17,12 +13,11 @@
     "greeting": "Halo, saya",
     "viewProjects": "Lihat project",
     "downloadCv": "Unduh CV",
-    "cvNotice": "File CV belum diunggah.",
     "photoAlt": "Foto {name}"
   },
   "Github": {
     "publicRepos": "Repo publik",
-    "contributions": "Kontribusi setahun",
+    "contributions": "Kontribusi setahun terakhir",
     "topLanguages": "Bahasa teratas",
     "others": "Lainnya",
     "recentRepos": "Repo terbaru"
@@ -56,5 +51,10 @@
     "title": "Halaman tidak ditemukan",
     "description": "Alamatnya salah atau halamannya sudah dipindahkan.",
     "action": "Kembali ke beranda"
+  },
+  "Error": {
+    "title": "Halaman gagal dimuat",
+    "description": "Terjadi kesalahan di server. Coba lagi sebentar lagi.",
+    "action": "Muat ulang"
   }
 }

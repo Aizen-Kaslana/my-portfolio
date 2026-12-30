@@ -1,8 +1,4 @@
 {
-  "Metadata": {
-    "title": "Zaky Rizzan Zain",
-    "description": "Portfolio of Zaky Rizzan Zain, Full-Stack Web Developer"
-  },
   "Nav": {
     "label": "Main navigation",
     "menu": "Menu",
@@ -17,12 +13,11 @@
     "greeting": "Hello, I'm",
     "viewProjects": "View projects",
     "downloadCv": "Download CV",
-    "cvNotice": "The CV file has not been uploaded yet.",
     "photoAlt": "Photo of {name}"
   },
   "Github": {
     "publicRepos": "Public repos",
-    "contributions": "Contributions in a year",
+    "contributions": "Contributions in the last year",
     "topLanguages": "Top languages",
     "others": "Others",
     "recentRepos": "Recent repos"
@@ -56,5 +51,10 @@
     "title": "Page not found",
     "description": "The address is wrong or the page has moved.",
     "action": "Back to home"
+  },
+  "Error": {
+    "title": "This page failed to load",
+    "description": "Something went wrong on the server. Please try again in a moment.",
+    "action": "Reload"
   }
 }

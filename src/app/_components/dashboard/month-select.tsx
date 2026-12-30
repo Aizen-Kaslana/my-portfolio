@@ -11,6 +11,7 @@ import { formatMonth } from "@/lib/format";
 
 const FIRST_YEAR = 2020;
 const ONGOING = "ongoing";
+const NONE = "none";
 
 const months = (() => {
   const lastYear = new Date().getFullYear() + 1;
@@ -25,22 +26,32 @@ const months = (() => {
 
 type MonthSelectProps = {
   id: string;
-  defaultValue?: string | null;
+  /** String kosong berarti belum dipilih. */
+  value: string;
+  onChange: (value: string) => void;
   /** Tambahkan pilihan Sekarang, untuk yang masih berjalan. */
   allowOngoing?: boolean;
+  /** Tambahkan pilihan untuk mengosongkan bulan. */
+  allowEmpty?: boolean;
 };
 
 export function MonthSelect({
   id,
-  defaultValue,
+  value,
+  onChange,
   allowOngoing,
+  allowEmpty,
 }: MonthSelectProps) {
   return (
-    <Select defaultValue={defaultValue ?? undefined}>
+    <Select
+      value={value}
+      onValueChange={(next) => onChange(next === NONE ? "" : next)}
+    >
       <SelectTrigger id={id}>
         <SelectValue placeholder="Pilih bulan" />
       </SelectTrigger>
       <SelectContent className="max-h-72">
+        {allowEmpty && <SelectItem value={NONE}>Tidak diisi</SelectItem>}
         {allowOngoing && <SelectItem value={ONGOING}>Sekarang</SelectItem>}
         {months.map((month) => (
           <SelectItem key={month} value={month}>
@@ -52,6 +63,9 @@ export function MonthSelect({
   );
 }
 
-/** Nilai awal untuk isian Selesai: kosong berarti masih berjalan. */
+/** Nilai awal untuk isian Selesai: kosong di database berarti masih berjalan. */
 export const toEndValue = (start: string | null, end: string | null) =>
-  end ?? (start ? ONGOING : null);
+  end ?? (start ? ONGOING : "");
+
+export const fromEndValue = (value: string) =>
+  value === "" || value === ONGOING ? null : value;

@@ -1,7 +1,7 @@
 "use client";
 
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
-import { httpBatchStreamLink, loggerLink } from "@trpc/client";
+import { httpBatchLink, loggerLink, TRPCClientError } from "@trpc/client";
 import { createTRPCReact } from "@trpc/react-query";
 import { type inferRouterInputs, type inferRouterOutputs } from "@trpc/server";
 import { useState } from "react";
@@ -45,11 +45,20 @@ export function TRPCReactProvider(props: { children: React.ReactNode }) {
     api.createClient({
       links: [
         loggerLink({
-          enabled: (op) =>
-            process.env.NODE_ENV === "development" ||
-            (op.direction === "down" && op.result instanceof Error),
+          // Isian yang ditolak server (4xx) sudah tampil di toaster, jadi tidak dicatat sebagai galat.
+          enabled: (op) => {
+            if (
+              op.direction === "down" &&
+              op.result instanceof TRPCClientError
+            ) {
+              const data = op.result.data as { httpStatus?: number } | null;
+              return (data?.httpStatus ?? 500) >= 500;
+            }
+            return process.env.NODE_ENV === "development";
+          },
         }),
-        httpBatchStreamLink({
+        // Bukan versi stream, supaya cache halaman publik sudah dibersihkan sebelum jawaban dikirim.
+        httpBatchLink({
           transformer: SuperJSON,
           url: getBaseUrl() + "/api/trpc",
           headers: () => {

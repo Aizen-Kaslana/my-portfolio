@@ -3,11 +3,9 @@
 import { Upload } from "lucide-react";
 
 import { Field } from "@/app/_components/dashboard/field";
-import {
-  MonthSelect,
-  toEndValue,
-} from "@/app/_components/dashboard/month-select";
+import { MonthSelect } from "@/app/_components/dashboard/month-select";
 import { Panel, PanelBody } from "@/app/_components/dashboard/panel";
+import { UploadButton } from "@/app/_components/dashboard/upload-button";
 import { ProjectActions } from "@/components/project-actions";
 import { ProjectCover } from "@/components/project-cover";
 import { Button } from "@/components/ui/button";
@@ -18,27 +16,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { showPreviewNotice } from "@/lib/preview-notice";
-import { type Project } from "@/lib/types";
+import { type ProjectStatus } from "@/lib/types";
+import { type ProjectPanelProps } from "./project-form-values";
 import { TechStackInput } from "./tech-stack-input";
 import { UrlField } from "./url-field";
 
-type ProjectSettingsPanelProps = {
-  project?: Project;
-  repoUrl: string;
-  demoUrl: string;
-  onRepoUrlChange: (url: string) => void;
-  onDemoUrlChange: (url: string) => void;
-};
-
-export function ProjectSettingsPanel({
-  project,
-  repoUrl,
-  demoUrl,
-  onRepoUrlChange,
-  onDemoUrlChange,
-}: ProjectSettingsPanelProps) {
-  const coverUrl = project?.coverUrl ?? null;
+export function ProjectSettingsPanel({ values, onChange }: ProjectPanelProps) {
+  const { coverUrl, repoUrl, demoUrl } = values;
 
   return (
     <Panel title="Pengaturan project">
@@ -50,49 +34,60 @@ export function ProjectSettingsPanel({
             sizes="(width >= 1024px) 360px, 100vw"
             className="aspect-[358/136] rounded-md"
           />
-          <Button
-            type="button"
+          <UploadButton
+            kind="cover"
+            label="Pilih gambar sampul"
             variant="link"
-            onClick={() =>
-              showPreviewNotice("Unggah gambar baru aktif di tahap 3.")
-            }
+            onUploaded={(url) => onChange({ coverUrl: url })}
           >
             <Upload aria-hidden="true" />
             {coverUrl ? "Ganti sampul" : "Unggah sampul"}
-          </Button>
+          </UploadButton>
         </div>
-        <TechStackInput initial={project?.techStack ?? []} />
+        <TechStackInput
+          names={values.techStack}
+          onChange={(techStack) => onChange({ techStack })}
+        />
         <UrlField
           id="repo-url"
           label="Link repo (opsional)"
           errorLabel="Link repo"
           value={repoUrl}
-          onChange={onRepoUrlChange}
+          onChange={(url) => onChange({ repoUrl: url })}
         />
         <UrlField
           id="demo-url"
           label="Link demo (opsional)"
           errorLabel="Link demo"
           value={demoUrl}
-          onChange={onDemoUrlChange}
+          onChange={(url) => onChange({ demoUrl: url })}
         />
         <div className="grid grid-cols-2 gap-4">
           <Field id="start-date" label="Mulai">
-            <MonthSelect id="start-date" defaultValue={project?.startDate} />
+            <MonthSelect
+              id="start-date"
+              allowEmpty
+              value={values.startDate}
+              onChange={(startDate) => onChange({ startDate })}
+            />
           </Field>
           <Field id="end-date" label="Selesai">
             <MonthSelect
               id="end-date"
+              allowEmpty
               allowOngoing
-              defaultValue={toEndValue(
-                project?.startDate ?? null,
-                project?.endDate ?? null,
-              )}
+              value={values.endDate}
+              onChange={(endDate) => onChange({ endDate })}
             />
           </Field>
         </div>
         <Field id="status" label="Status">
-          <Select defaultValue={project?.status ?? "draft"}>
+          <Select
+            value={values.status}
+            onValueChange={(status) =>
+              onChange({ status: status as ProjectStatus })
+            }
+          >
             <SelectTrigger id="status">
               <SelectValue />
             </SelectTrigger>

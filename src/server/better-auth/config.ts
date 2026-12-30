@@ -21,12 +21,17 @@ export const auth = betterAuth({
       clientSecret: env.GOOGLE_CLIENT_SECRET,
     },
   },
+  // Sesi dan penggunanya dibaca dengan satu query.
+  advanced: { database: { joins: true } },
+  onAPIError: { errorURL: `${env.NEXT_PUBLIC_APP_URL}/login` },
   databaseHooks: {
     user: {
       create: {
         before: async (user) => {
           if (!isAdminEmail(user.email)) {
             throw new APIError("FORBIDDEN", {
+              // Menjadi `?error=not_admin` di halaman login.
+              code: "not_admin",
               message: "Akun tidak terdaftar",
             });
           }

@@ -5,22 +5,17 @@ import { setRequestLocale } from "next-intl/server";
 
 import { ProjectDetail } from "@/app/_components/projects/project-detail";
 import { localize } from "@/lib/format";
-import { getPublishedProjects } from "@/lib/project-rules";
-import { projects } from "@/lib/sample-data";
+import { publicApi } from "@/trpc/public";
 
 type ProjectPageProps = { params: Promise<{ locale: Locale; slug: string }> };
 
-const findProject = (slug: string) =>
-  getPublishedProjects(projects).find((project) => project.slug === slug);
-
-export const generateStaticParams = () =>
-  getPublishedProjects(projects).map(({ slug }) => ({ slug }));
+export const generateStaticParams = () => [];
 
 export async function generateMetadata({
   params,
 }: ProjectPageProps): Promise<Metadata> {
   const { locale, slug } = await params;
-  const project = findProject(slug);
+  const project = await publicApi.projectBySlug(slug);
   if (!project) return {};
 
   return {
@@ -34,7 +29,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
 
-  const project = findProject(slug);
+  const project = await publicApi.projectBySlug(slug);
   if (!project) notFound();
 
   return <ProjectDetail project={project} />;

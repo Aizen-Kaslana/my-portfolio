@@ -20,6 +20,9 @@ export function RecentProjects({ projects }: { projects: Project[] }) {
         </Link>
       }
     >
+      {projects.length === 0 && (
+        <p className="text-muted-foreground p-6">Belum ada project.</p>
+      )}
       <ul className="divide-y">
         {projects.map((project) => (
           <li

@@ -5,35 +5,16 @@ import { useState } from "react";
 import { Field } from "@/app/_components/dashboard/field";
 import { LanguageTabs } from "@/app/_components/dashboard/language-tabs";
 import { Panel, PanelBody } from "@/app/_components/dashboard/panel";
+import { TextareaField } from "@/app/_components/dashboard/textarea-field";
 import { RichTextEditor } from "@/components/rich-text-editor";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { SUMMARY_MAX_LENGTH } from "@/lib/project-rules";
-import { type Language, type Project } from "@/lib/types";
+import { LIMITS } from "@/lib/limits";
+import { type Language } from "@/lib/types";
+import { type ProjectPanelProps } from "./project-form-values";
 
-type LocalizedContent = { summary: string; role: string; content: string };
-
-export function ProjectContentPanel({ project }: { project?: Project }) {
+export function ProjectContentPanel({ values, onChange }: ProjectPanelProps) {
   const [language, setLanguage] = useState<Language>("id");
-  const [values, setValues] = useState<Record<Language, LocalizedContent>>({
-    id: {
-      summary: project?.summaryId ?? "",
-      role: project?.roleId ?? "",
-      content: project?.contentId ?? "",
-    },
-    en: {
-      summary: project?.summaryEn ?? "",
-      role: project?.roleEn ?? "",
-      content: project?.contentEn ?? "",
-    },
-  });
-
-  const current = values[language];
-  const update = (change: Partial<LocalizedContent>) =>
-    setValues((previous) => ({
-      ...previous,
-      [language]: { ...previous[language], ...change },
-    }));
+  const suffix = language === "id" ? "Id" : "En";
 
   return (
     <Panel title="Isi project">
@@ -41,30 +22,30 @@ export function ProjectContentPanel({ project }: { project?: Project }) {
         <Field id="title" label="Judul project">
           <Input
             id="title"
-            defaultValue={project?.title}
+            maxLength={LIMITS.title}
+            value={values.title}
             placeholder="Judul project"
+            onChange={(event) => onChange({ title: event.target.value })}
           />
         </Field>
         <LanguageTabs value={language} onChange={setLanguage} />
-        <Field
+        <TextareaField
           id="summary"
           label="Ringkasan"
-          hint={`${current.summary.length} / ${SUMMARY_MAX_LENGTH}`}
-        >
-          <Textarea
-            id="summary"
-            value={current.summary}
-            maxLength={SUMMARY_MAX_LENGTH}
-            placeholder="Ringkasan project"
-            onChange={(event) => update({ summary: event.target.value })}
-          />
-        </Field>
+          value={values[`summary${suffix}`]}
+          maxLength={LIMITS.projectSummary}
+          placeholder="Ringkasan project"
+          onChange={(summary) => onChange({ [`summary${suffix}`]: summary })}
+        />
         <Field id="role" label="Peran">
           <Input
             id="role"
-            value={current.role}
+            maxLength={LIMITS.role}
+            value={values[`role${suffix}`]}
             placeholder="Peran di project ini"
-            onChange={(event) => update({ role: event.target.value })}
+            onChange={(event) =>
+              onChange({ [`role${suffix}`]: event.target.value })
+            }
           />
         </Field>
         <div className="space-y-2">
@@ -74,9 +55,9 @@ export function ProjectContentPanel({ project }: { project?: Project }) {
           <RichTextEditor
             key={language}
             labelledBy="content-label"
-            value={current.content}
+            value={values[`content${suffix}`]}
             placeholder="Ceritakan project ini"
-            onChange={(content) => update({ content })}
+            onChange={(content) => onChange({ [`content${suffix}`]: content })}
           />
         </div>
       </PanelBody>

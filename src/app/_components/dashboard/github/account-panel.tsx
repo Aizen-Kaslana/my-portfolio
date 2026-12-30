@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { Field } from "@/app/_components/dashboard/field";
 import { Panel, PanelBody } from "@/app/_components/dashboard/panel";
@@ -9,15 +9,32 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { showPreviewNotice } from "@/lib/preview-notice";
 import { type GithubSettings } from "@/lib/types";
 
-type AccountPanelProps = Pick<GithubSettings, "username" | "includeForks">;
+type Account = Pick<GithubSettings, "username" | "includeForks">;
 
-export function AccountPanel({ username, includeForks }: AccountPanelProps) {
+type AccountPanelProps = Account & {
+  isSaving: boolean;
+  onDirtyChange: (isDirty: boolean) => void;
+  onSave: (account: Account) => void;
+};
+
+export function AccountPanel({
+  isSaving,
+  onDirtyChange,
+  onSave,
+  ...saved
+}: AccountPanelProps) {
+  const [username, setUsername] = useState(saved.username);
+  const [includeForks, setIncludeForks] = useState(saved.includeForks);
+
+  const isDirty =
+    username !== saved.username || includeForks !== saved.includeForks;
+  useEffect(() => onDirtyChange(isDirty), [isDirty, onDirtyChange]);
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    showPreviewNotice();
+    onSave({ username, includeForks });
   };
 
   return (
@@ -30,7 +47,8 @@ export function AccountPanel({ username, includeForks }: AccountPanelProps) {
           <Field id="username" label="Nama pengguna">
             <Input
               id="username"
-              defaultValue={username}
+              value={username}
+              onChange={(event) => setUsername(event.target.value.trim())}
               autoCapitalize="none"
               spellCheck={false}
             />
@@ -46,12 +64,15 @@ export function AccountPanel({ username, includeForks }: AccountPanelProps) {
             </div>
             <Switch
               id="forks"
-              defaultChecked={includeForks}
+              checked={includeForks}
+              onCheckedChange={setIncludeForks}
               aria-describedby="forks-hint"
             />
           </div>
           <div className="mt-5 flex justify-end border-t pt-5">
-            <Button type="submit">Simpan perubahan</Button>
+            <Button type="submit" disabled={isSaving}>
+              Simpan perubahan
+            </Button>
           </div>
         </form>
       </PanelBody>

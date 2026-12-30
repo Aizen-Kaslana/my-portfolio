@@ -154,7 +154,7 @@ export function RichTextEditor({
           contentEditable
           suppressContentEditableWarning
           onInput={handleInput}
-          className="rich-content rich-content-compact max-h-125 min-h-60 overflow-y-auto p-5 outline-none"
+          className="rich-content rich-content-compact h-80 overflow-y-auto overscroll-contain p-5 outline-none"
         />
       </div>
       <EditorLinkDialog

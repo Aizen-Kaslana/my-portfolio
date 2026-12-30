@@ -17,7 +17,7 @@ export const env = createEnv({
     DATABASE_URL: z.string().url(),
     // Tidak diperlukan kalau DATABASE_URL memakai file lokal.
     TURSO_AUTH_TOKEN: z.string().optional(),
-    // Baru dipakai di tahap 3, jadi belum wajib.
+    // Boleh kosong: data GitHub atau unggah file tidak aktif, tetapi build tetap jalan.
     GITHUB_READ_TOKEN: z.string().optional(),
     GITHUB_ASSET_TOKEN: z.string().optional(),
     GITHUB_ASSET_OWNER: z.string().optional(),
